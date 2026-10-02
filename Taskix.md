@@ -9,25 +9,30 @@ A Project identifies a Git repository or stable directory. Git worktrees share t
 `taskix project archive PROJECT_ID` moves the entire project's note folder from
 `Projects/<project>/` into `Archived Projects/<project>/`. Configure
 `documents.archive_directory` to choose a different relative folder under
-`documents.directory`, for example `History/Projects`. It must be outside
-`Projects` and cannot contain traversal. The default applies to existing configs
-that omit this field. `project unarchive` restores the folder to `Projects`.
+`documents.root`, for example `40-Archive/11-Agents/Projects`. Taskix resolves it
+to an absolute path independently of `documents.directory`. For a vault rooted
+at `/notes` with `documents.directory = "11-Agents"`, this example archives to
+`/notes/40-Archive/11-Agents/Projects/<project>/` and restores to
+`/notes/11-Agents/Projects/<project>/`. The archive folder cannot overlap active
+`Projects`, contain traversal, escape the vault through symlinks, or contain the
+task database. The default applies to existing configs that omit this field. `project unarchive` restores the folder to `Projects`.
 Taskix Sync adds **Archive project** / **Restore project** to the Obsidian context
 menu for a managed `Board.md` or its project folder. All Jobs must be completed
 or cancelled before archival; the same CLI guards apply to menu actions.
 
 Moves preserve IDs, workspace roots, authored notes, Inbox content, and
 attachments, while updating generated links, Base filters, and registered note
-paths. Existing archived projects move on the next `taskix sync`; changing the
-archive directory also relocates existing archives on sync. A destination
+paths. Existing output-relative archives move to the destination under
+`documents.root` on the next `taskix sync`; changing the archive directory also
+relocates existing archives on sync. A destination
 conflict leaves existing files intact and reports `projection_pending` after
 the state commit. Resolve the conflict and run `taskix sync` to finish the move.
 Interrupted moves recover from the registered Board identity. Archival moves
 only the generated project note folder, never the repository or worktree.
 
-Schema 17 stores each relocated Project's document directory and protects it
+Schema 18 stores absolute archive document paths and protects them
 from older writers. Upgrade Taskix, Agentix, and the Taskix Sync plugin together;
-older binaries reject schema 17. Back up the database and vault together before
+older binaries reject schema 18. Back up the database and vault together before
 upgrading. Existing archived projects keep their identities and content.
 
 Tasks use `TODO`, `IN_PROGRESS`, `BLOCKED`, `WAITING_USER`, `DONE`, `FAILED`, and `CANCELLED`. IN_PROGRESS has two phases: claim enters `PLANNING`; explicit start enters `EXECUTING`. IN_PROGRESS Tasks can finish with done only during EXECUTING. Users can also explicitly mark an unleased BLOCKED Task DONE. Both phases can fail, block, wait, release, or cancel. TODO can be claimed, blocked, put into WAITING_USER, or cancelled. BLOCKED and WAITING_USER can switch between each other, return to PLANNING through claim, fail, or cancel. FAILED requires `retry`; DONE/CANCELLED require `reopen`. Outside IN_PROGRESS, `phase` is null. Reopening a prerequisite after a downstream Task started executing is rejected; planning alone does not freeze dependencies.
