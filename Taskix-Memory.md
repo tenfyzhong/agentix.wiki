@@ -571,4 +571,4 @@ Projection sync flushes note contents on all platforms. Unix also syncs the
 parent directory; Windows does not apply Unix directory-fsync semantics.
 SQLite remains authoritative for repairing interrupted or missing projections.
 
-For developer validation and derived-data maintenance details, see [verification and limits](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory.md#verification-and-limits) and [retention and performance checks](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory.md#derived-data-retention-and-performance-checks).
+For developer validation and derived-data maintenance details, see [verification and limits](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory-acceptance.md) and [retention and performance checks](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory-design.md#derived-data-maintenance).
