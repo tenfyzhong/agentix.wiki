@@ -50,6 +50,51 @@ snapshot time; `--timeout` bounds snapshot copying and each rclone invocation
 (default 300 seconds). Compression and archive verification are not subject to
 that deadline. Allow local disk space for the snapshot and compressed archive.
 
+## Install with Homebrew
+
+Install the independent backup tool on macOS or Linux:
+
+```sh
+brew update
+brew install --HEAD tenfyzhong/tap/taskix-backup
+taskix-backup --help
+```
+
+The initial Formula is HEAD-only. After the first stable backup Formula is
+published, omit `--HEAD`:
+
+```sh
+brew install tenfyzhong/tap/taskix-backup
+```
+
+Homebrew installs Python and rclone and binds `taskix-backup` to its Python
+interpreter. No Rust build, Taskix binary or running service is required.
+Installation does not configure rclone, change Taskix settings or schedule backups.
+Use your existing Taskix configuration and configure a named remote below.
+
+To update an installed HEAD copy:
+
+```sh
+brew upgrade --fetch-HEAD tenfyzhong/tap/taskix-backup
+```
+
+After a stable release is available, switch from HEAD by unlinking the command
+and reinstalling the stable Formula:
+
+```sh
+brew unlink taskix-backup
+brew reinstall tenfyzhong/tap/taskix-backup
+```
+
+Release automation publishes `taskix-backup-<tag>.tar.gz` and its checksum in
+`SHA256SUMS`, plus Homebrew bottles for macOS arm64 and Linux x86_64/arm64.
+The archive contains `taskix-backup` and `LICENSE`; direct archive installs
+still need Python 3.11+ and rclone. Homebrew supports source installation when
+a compatible bottle is unavailable.
+
+For a source checkout, run `python3 /absolute/path/to/scripts/taskix-backup.py`
+in place of `taskix-backup` in the examples below. No pip installation is needed.
+
 ## Configure a remote
 
 The script delegates uploads to rclone; it is not limited to S3, R2 and WebDAV.
@@ -107,7 +152,7 @@ pending uploads retain their original destination. For example, after configurin
 `gdrive`:
 
 ```sh
-python3 scripts/taskix-backup.py \
+taskix-backup \
   --remote gdrive:taskix-backups \
   --output-dir "$HOME/.local/share/taskix/backups-gdrive"
 ```
@@ -118,10 +163,10 @@ when using one target.
 
 ## Run manually
 
-From a repository checkout:
+With the installed Homebrew command:
 
 ```sh
-python3 scripts/taskix-backup.py \
+taskix-backup \
   --config "$HOME/.config/taskix/config.toml" \
   --remote r2:my-bucket/taskix/macbook \
   --timezone Asia/Shanghai
@@ -169,17 +214,18 @@ increase runtime.
 
 ## Schedule daily on macOS
 
-Install a stable copy of the script, independent of a development worktree:
+Use the Homebrew-managed command at its stable `opt` path:
 
 ```sh
-mkdir -p "$HOME/.local/bin" "$HOME/Library/Logs/taskix" "$HOME/Library/LaunchAgents"
-install -m 700 scripts/taskix-backup.py "$HOME/.local/bin/taskix-backup.py"
+brew --prefix
+mkdir -p "$HOME/Library/Logs/taskix" "$HOME/Library/LaunchAgents"
 ```
 
 Save the following as `~/Library/LaunchAgents/local.taskix.backup.plist`.
-Replace `/Users/YOU`, the remote, and the Python/rclone executable paths with
-your actual paths. Use Python 3.11+; launchd does not expand `~` or shell variables
-in these values. The example uses Apple Silicon Homebrew paths.
+Replace `/Users/YOU`, the remote, and the command/rclone paths with your actual
+paths. `brew --prefix` identifies your Homebrew prefix. launchd does not expand
+`~` or shell variables in these values. The example uses Apple Silicon paths;
+Homebrew manages the command's Python interpreter through its shebang.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -189,11 +235,10 @@ in these values. The example uses Apple Silicon Homebrew paths.
   <key>Label</key><string>local.taskix.backup</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/opt/homebrew/bin/python3</string>
-    <string>/Users/YOU/.local/bin/taskix-backup.py</string>
+    <string>/opt/homebrew/opt/taskix-backup/bin/taskix-backup</string>
     <string>--config</string><string>/Users/YOU/.config/taskix/config.toml</string>
     <string>--remote</string><string>r2:my-bucket/taskix/macbook</string>
-    <string>--rclone</string><string>/opt/homebrew/bin/rclone</string>
+    <string>--rclone</string><string>/opt/homebrew/opt/rclone/bin/rclone</string>
     <string>--rclone-config</string><string>/Users/YOU/.config/rclone/rclone.conf</string>
     <string>--timezone</string><string>Asia/Shanghai</string>
   </array>
@@ -229,13 +274,15 @@ scheduled attempts. Each attempt creates a fresh snapshot and retries retained p
 
 ## Schedule daily on Linux
 
-Install the script at a stable path and add a line with `crontab -e`:
+Use your Homebrew prefix (`brew --prefix`) to locate the managed commands, then
+add a line with `crontab -e`. This example uses the standard Linuxbrew prefix:
 
 ```cron
-0 3 * * * /usr/bin/python3 /home/YOU/.local/bin/taskix-backup.py --config /home/YOU/.config/taskix/config.toml --remote s3:my-bucket/taskix/server --rclone /usr/bin/rclone --rclone-config /home/YOU/.config/rclone/rclone.conf >> /home/YOU/taskix-backup.log 2>&1
+0 3 * * * /home/linuxbrew/.linuxbrew/opt/taskix-backup/bin/taskix-backup --config /home/YOU/.config/taskix/config.toml --remote s3:my-bucket/taskix/server --rclone /home/linuxbrew/.linuxbrew/opt/rclone/bin/rclone --rclone-config /home/YOU/.config/rclone/rclone.conf >> /home/YOU/taskix-backup.log 2>&1
 ```
 
-Use actual executable paths and Python 3.11+. Cron normally uses the machine's
+Use actual executable paths. The Homebrew command selects its own Python
+interpreter. Cron normally uses the machine's
 timezone and may miss executions while the machine is asleep or off. Ensure the
 job's user can read the database/configuration and write its output directory.
 
@@ -252,7 +299,7 @@ Restore into a new directory using the same script (no config, rclone or remote
 is needed for this mode):
 
 ```sh
-python3 scripts/taskix-backup.py \
+taskix-backup \
   --restore ./taskix-2026-09-29-030000-123456.tar.gz \
   --restore-dir ./restored-taskix
 ```
