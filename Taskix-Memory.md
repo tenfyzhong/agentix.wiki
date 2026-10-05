@@ -403,21 +403,28 @@ and searchable; deep answers citing them report insufficient evidence. Human
 edits are protected from automatic replacement. Historical versions remain
 available with `memory show --revision`.
 
-The service automatically schedules low-priority semantic compaction. Each
-minute, it considers up to ten dirty records and ten records from a durable
-rotating cursor per unarchived Project. Only active/conflicted, nonexpired
-Agent memories qualify. Configure timing under the existing agent section:
+The service schedules low-priority semantic compaction when memory is added or
+updated. Existing history is processed once in batches of at most ten dirty
+records per unarchived Project per pass. Progress is durable per revision, so
+startup recovers unfinished work without reassessing unchanged completed records.
+Only active/conflicted, nonexpired Agent memories qualify. Configure automatic
+scheduling under the existing agent section:
 
 ```toml
 [memory.agent]
-compaction_interval_seconds = 86400 # Recheck previously assessed records daily.
-compaction_debounce_seconds = 30 # Wait for new revisions to settle.
+compaction_enabled = true
+compaction_debounce_seconds = 30 # Wait for dirty revisions to settle.
 ```
 
-Zero `compaction_interval_seconds` disables automatic scheduling. Changed
-revisions become eligible after the debounce. A successful compact does not
-immediately enqueue its own output again. Pending/running seeds are deduplicated
-across restarts; seeds changed since scheduling are skipped without a model call.
+Set `compaction_enabled = false` to disable automatic scheduling; re-enable and
+reload to resume durable dirty work. A write wakes the compact loop, which sets a
+timer for the actual dirty deadline. Once no work remains, it waits for notifications
+without periodic compact scans or model calls. Unchanged assessed revisions are
+not rechecked daily. A successful compact does not enqueue its own output again.
+Pending/running seeds are deduplicated across restarts; seeds changed since
+scheduling are skipped without a model call, then any newer dirty revision resumes.
+Other service activities such as source intake and repository review retain their
+independent schedules.
 Compaction uses the normal provider, step, timeout and retry budgets and has lower
 priority than live intake and backfill within its Project. Search, context and ask never run compaction.
 
@@ -432,7 +439,7 @@ taskix memory compact --after mem_ID --limit 10 --json
 The limit is 1–100; output reports `scanned`, `scheduled`, `work_ids` and
 `next_after`. This schedules work rather than waiting for semantic completion.
 Inspect returned work IDs with `memory work`. Manual scheduling ignores the
-cooldown/debounce but retains duplicate-work and protected-record guards.
+observed-revision/debounce checks but retains duplicate-work and protected-record guards.
 Compaction merges, resolves replacement or conflict, and preserves evidence and
 versions. Original seed quotations are restored before validating a rewrite.
 Exhausted work remains suspended until an explicit retry, manual compact or
