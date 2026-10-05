@@ -455,10 +455,12 @@ The limit is 1–100; output reports `scanned`, `scheduled`, `work_ids` and
 `next_after`. This schedules work rather than waiting for semantic completion.
 Inspect returned work IDs with `memory work`. Manual scheduling ignores the
 observed-revision/debounce checks but retains duplicate-work and protected-record guards.
-Legacy compact reads memory/source evidence; repository review runs separately.
-It uses at most four model steps (or a lower configured limit), reserving the
-last for submission from complete preloaded snapshots. Provider/task timeouts,
-tool limits and retries remain unchanged.
+Legacy compact preloads bounded complete memory/source evidence and exposes only
+the submission tool. Repository review runs separately. It uses at most four
+model steps (or a lower configured limit) for the proposal and validation
+corrections, without repeated searches or source reads. Provider/task timeouts,
+tool limits and retries remain unchanged. Insufficient evidence keeps the seed
+unchanged with an explanation.
 Compact splits a legacy mixed record into independent atomic facts. For example,
 a record containing deployment path, autostart and domain produces three records.
 When only the domain changes later, its old version becomes superseded and its
