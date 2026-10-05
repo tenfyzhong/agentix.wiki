@@ -472,8 +472,13 @@ Example attributes and a formerly broader title do not require unrelated facts;
 preserving a complete quotation does not require extracting every fact inside it. Related assessments must use the supplied IDs and
 revisions, and can only keep a record or retire a whole legacy agent record.
 Atomic and human records can only be kept by these assessments; atomic changes
-use part-level reconciliation. Creating a fact already present in the active
-snapshots receives correction feedback before the transaction.
+use part-level reconciliation. Each proposed new identity is also checked against
+the active-fact index, including matches outside the initial lexical snapshots.
+At most sixteen indexed metadata lookups return bounded correction feedback with
+IDs, revisions, actor and same-value flags; full quotation bodies are not reloaded.
+Operational database failures stop the attempt rather than asking the model to
+correct infrastructure errors. Fenced transaction checks still protect concurrent
+changes after validation.
 Preloaded source author roles distinguish user decisions/assertions from
 assistant observations/inferences; assistant-only user decisions are corrected
 before committing, with evidence checks repeated by the store.
@@ -494,6 +499,19 @@ merged into an umbrella configuration. A domain and SNI may legitimately share
 across all attributes. Altered quotations receive correction feedback before
 writing; invalid evidence or stale guards roll back all parts and retirements.
 Human records and the evidence budget remain protected.
+
+An explicitly authorized one-shot migration can use the repository's
+`compact_codex` example with an existing Codex subscription, `gpt-6-luna` and
+reasoning `low`. It selects explicit work IDs or only active agent-authored legacy
+records in a complete Project page below one hundred records, and executes them
+through normal leases, cancellation, retries and fenced writes without claiming
+other queue items. Back up the memory database and pause the competing memory
+worker first; resume it and sync the normal memory projection afterward. Supply a
+separate configuration file for any bounded migration deadline override so the
+installed daemon's provider and default budgets remain unchanged. Generated
+Markdown is never edited directly. See the repository's
+[memory acceptance guide](https://github.com/tenfyzhong/agentix/blob/feat/memory-compaction/docs/taskix-memory-acceptance.md)
+for the opt-in command and diagnostic artifact handling.
 Exhausted work remains suspended until an explicit retry, manual compact or
 changed memory revision. It does not authorize forgetting, reclaim version/source storage, or
 prove every conflict was found by bounded retrieval.
