@@ -460,7 +460,9 @@ the submission tool. Repository review runs separately. It uses at most four
 model steps (or a lower configured limit) for the proposal and validation
 corrections, without repeated searches or source reads. Provider/task timeouts,
 tool limits and retries remain unchanged. Insufficient evidence keeps the seed
-unchanged with an explanation.
+unchanged with an explanation. Proposal evidence items use memory ID and
+zero-based quote index; the worker restores literal quotes and their source IDs
+before validation. Unknown records/indices receive correction feedback.
 Compact splits a legacy mixed record into independent atomic facts. For example,
 a record containing deployment path, autostart and domain produces three records.
 When only the domain changes later, its old version becomes superseded and its
