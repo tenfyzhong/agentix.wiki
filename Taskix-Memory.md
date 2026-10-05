@@ -456,6 +456,9 @@ The limit is 1–100; output reports `scanned`, `scheduled`, `work_ids` and
 Inspect returned work IDs with `memory work`. Manual scheduling ignores the
 observed-revision/debounce checks but retains duplicate-work and protected-record guards.
 Legacy compact reads memory/source evidence; repository review runs separately.
+It uses at most four model steps (or a lower configured limit), reserving the
+last for submission from complete preloaded snapshots. Provider/task timeouts,
+tool limits and retries remain unchanged.
 Compact splits a legacy mixed record into independent atomic facts. For example,
 a record containing deployment path, autostart and domain produces three records.
 When only the domain changes later, its old version becomes superseded and its
@@ -464,7 +467,10 @@ facts are reused only for matching identity/value or guarded replacement.
 Overlapping legacy records become superseded after every remaining fact and
 literal quotation is preserved. Each part displays `derived_from` IDs, and the
 store retains the complete one-to-many lineage and original revisions. A mixed
-record's `superseded_by` points to the first part. No unrelated attributes are
+record's `superseded_by` points to the first part. Its historical `fact: null`
+remains intact; the new records display structured facts. Other active records
+with `fact: null` are legacy records whose queued split has not completed. Use
+`memory work` to distinguish queued/running work from a failed or suspended split. No unrelated attributes are
 merged into an umbrella configuration. A domain and SNI may legitimately share
 `www.sakura.ad.jp`; there is one active domain fact, not one textual occurrence
 across all attributes. Altered quotations receive correction feedback before
