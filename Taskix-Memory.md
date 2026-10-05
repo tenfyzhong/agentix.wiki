@@ -463,6 +463,9 @@ tool limits and retries remain unchanged. Insufficient evidence keeps the seed
 unchanged with an explanation. Proposal evidence items use memory ID and
 zero-based quote index; the worker restores literal quotes and their source IDs
 before validation. Unknown records/indices receive correction feedback.
+Preloaded source author roles distinguish user decisions/assertions from
+assistant observations/inferences; assistant-only user decisions are corrected
+before committing, with evidence checks repeated by the store.
 Compact splits a legacy mixed record into independent atomic facts. For example,
 a record containing deployment path, autostart and domain produces three records.
 When only the domain changes later, its old version becomes superseded and its
