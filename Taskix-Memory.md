@@ -474,7 +474,9 @@ revisions, and can only keep a record or retire a whole legacy agent record.
 Atomic and human records can only be kept by these assessments; atomic changes
 use part-level reconciliation. Each proposed new identity is also checked against
 the active-fact index, including matches outside the initial lexical snapshots.
-At most sixteen indexed metadata lookups return bounded correction feedback with
+Existing targets also receive indexed identity/value, actor, status and revision
+checks; an invalid target adds an indexed identity lookup for a replacement hint.
+At most thirty-two metadata reads for sixteen parts return bounded feedback with
 IDs, revisions, actor and same-value flags; full quotation bodies are not reloaded.
 Operational database failures stop the attempt rather than asking the model to
 correct infrastructure errors. Fenced transaction checks still protect concurrent
@@ -519,8 +521,11 @@ through normal leases, cancellation, retries and fenced writes without claiming
 other queue items. Back up the memory database and pause the competing memory
 worker first; resume it and sync the normal memory projection afterward. Supply a
 separate configuration file for any bounded migration deadline override so the
-installed daemon's provider and default budgets remain unchanged. Generated
-Markdown is never edited directly. See the repository's
+installed daemon's provider and default budgets remain unchanged.
+The command also requires the actual Project repository directory and validates it
+before enqueueing work. Process events and stderr retain partial request diagnostics
+on timeout or cancellation; partial output is never accepted as a complete reply.
+Generated Markdown is never edited directly. See the repository's
 [memory acceptance guide](https://github.com/tenfyzhong/agentix/blob/feat/memory-compaction/docs/taskix-memory-acceptance.md)
 for the opt-in command and diagnostic artifact handling.
 Exhausted work remains suspended until an explicit retry, manual compact or
