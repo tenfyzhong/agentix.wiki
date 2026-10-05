@@ -411,6 +411,9 @@ cannot overwrite newer knowledge. Uncertain incompatible claims become
 records; the read-only Agent tool `memory_conflicts`, `list --all` and explicit
 ID/history inspection expose unresolved claims separately. Human records are
 protected. Evidence, revision and lease guards apply to the whole transaction.
+Direct create/update/supersede/status writes also refuse active facts beside
+unresolved conflicting claims. Manual resolution must retire the other claims
+before activating the selected value; rejected writes roll back atomically.
 
 Successful atomic writes are already reconciled and do not require another
 automatic compact. Schema 3 migration marks old mixed records dirty once,
@@ -422,7 +425,14 @@ The service schedules low-priority semantic compaction when memory is added or
 updated. Existing history is processed once in batches of at most ten dirty
 records per unarchived Project per pass. Progress is durable per revision, so
 startup recovers unfinished work without reassessing unchanged completed records.
-Only active/conflicted, nonexpired Agent memories qualify. Configure automatic
+Only active/conflicted, nonexpired Agent memories qualify for model work. Human
+and retired revisions stay out of the dirty candidate index; suspended failures
+are excluded by its partial index. Revisions expiring while waiting are drained
+in bounded pages without model calls. Commit checks expiry again after model
+execution, so an expired seed cannot be revived by a late proposal.
+Auxiliary metadata is backfilled once in an atomic migration; reopening does not
+repeat that full-memory scan. Full-service source validation remains separate.
+Configure automatic
 scheduling under the existing agent section:
 
 ```toml
@@ -729,3 +739,15 @@ parent directory; Windows does not apply Unix directory-fsync semantics.
 SQLite remains authoritative for repairing interrupted or missing projections.
 
 For developer validation and derived-data maintenance details, see [verification and limits](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory-acceptance.md) and [retention and performance checks](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory-design.md#derived-data-maintenance).
+
+
+## Architecture and performance audit
+
+The [atomic-memory audit](https://github.com/tenfyzhong/agentix/blob/feat/memory-compaction/docs/taskix-memory-audit.md)
+records invariants, regression coverage and remaining scale boundaries. Local
+SQLite measurements with 100,000 human memories reduced a no-work compact probe
+from about 193 ms to 0.5 ms after excluding ineligible dirty candidates; this is
+not an end-to-end model or full-service latency measurement. Exact vector search,
+broad lexical queries, initial migration and source validation retain costs that
+grow with their selected data. Bounded fact snapshots do not authorize silently
+resolving claims omitted from a snapshot.
