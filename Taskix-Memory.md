@@ -479,6 +479,9 @@ IDs, revisions, actor and same-value flags; full quotation bodies are not reload
 Operational database failures stop the attempt rather than asking the model to
 correct infrastructure errors. Fenced transaction checks still protect concurrent
 changes after validation.
+Untouched atomic and human snapshots remain unchanged without redundant `keep`
+assessments. Explicit assessments are still validated, atomic changes require
+guarded parts, and every related legacy agent record still needs an assessment.
 Preloaded source author roles distinguish user decisions/assertions from
 assistant observations/inferences; assistant-only user decisions are corrected
 before committing, with evidence checks repeated by the store.
