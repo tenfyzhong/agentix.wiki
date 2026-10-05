@@ -466,6 +466,11 @@ before validation. Unknown records/indices receive correction feedback. Missing
 evidence reports up to sixteen memory/quote references and the total missing
 count, so the model can reuse the exact originals. Each submitted part requires
 a non-null fact; protocol, container port and published port remain independent.
+The seed is supplied once. Related assessments must use the supplied IDs and
+revisions, and can only keep a record or retire a whole legacy agent record.
+Atomic and human records can only be kept by these assessments; atomic changes
+use part-level reconciliation. Creating a fact already present in the active
+snapshots receives correction feedback before the transaction.
 Preloaded source author roles distinguish user decisions/assertions from
 assistant observations/inferences; assistant-only user decisions are corrected
 before committing, with evidence checks repeated by the store.
