@@ -390,6 +390,69 @@ Host delivery and receipt persistence are not an atomic transaction across a
 process crash. Current user instructions and current repository evidence always
 take precedence; memory is not authorization.
 
+## Consistency and incremental compaction
+
+Upgrade the CLI and memory service together to a build containing semantic
+compaction before using these commands.
+
+An explicit later replacement retires obsolete current claims. Source dates and
+original replacement evidence matter; receiving an older statement later does
+not make it current. Mixed memories keep unrelated valid facts separately with
+their original quotations. Unresolved incompatible claims remain `conflicted`
+and searchable; deep answers citing them report insufficient evidence. Human
+edits are protected from automatic replacement. Historical versions remain
+available with `memory show --revision`.
+
+The service automatically schedules low-priority semantic compaction. Each
+minute, it considers up to ten dirty records and ten records from a durable
+rotating cursor per unarchived Project. Only active/conflicted, nonexpired
+Agent memories qualify. Configure timing under the existing agent section:
+
+```toml
+[memory.agent]
+compaction_interval_seconds = 86400 # Recheck previously assessed records daily.
+compaction_debounce_seconds = 30 # Wait for new revisions to settle.
+```
+
+Zero `compaction_interval_seconds` disables automatic scheduling. Changed
+revisions become eligible after the debounce. A successful compact does not
+immediately enqueue its own output again. Pending/running seeds are deduplicated
+across restarts; seeds changed since scheduling are skipped without a model call.
+Compaction uses the normal provider, step, timeout and retry budgets and has lower
+priority than live intake and backfill within its Project. Search, context and ask never run compaction.
+
+To explicitly enqueue an existing Project page:
+
+```sh
+taskix memory compact --limit 10 --json
+# Continue with the returned next_after until it is empty:
+taskix memory compact --after mem_ID --limit 10 --json
+```
+
+The limit is 1–100; output reports `scanned`, `scheduled`, `work_ids` and
+`next_after`. This schedules work rather than waiting for semantic completion.
+Inspect returned work IDs with `memory work`. Manual scheduling ignores the
+cooldown/debounce but retains duplicate-work and protected-record guards.
+Compaction merges, resolves replacement or conflict, and preserves evidence and
+versions. Original seed quotations are restored before validating a rewrite.
+Exhausted work remains suspended until an explicit retry, manual compact or
+changed memory revision. It does not authorize forgetting, reclaim version/source storage, or
+prove every conflict was found by bounded retrieval.
+
+Forgetting remains explicit. A current user message containing exactly
+`Forget memory <ID or TITLE>.` or `忘记记忆 <ID or TITLE>` can authorize a
+consolidation proposal with matching source evidence. Negated, quoted and
+historical requests do not. The revision-guarded CLI in the next section remains
+the direct way to forget a memory; suppression prevents historical replay.
+
+Provider errors expose bounded recognized status/schema details and the known
+unsupported-location diagnostic, without echoing arbitrary provider text.
+Permanent HTTP 4xx errors, except 408 and 429, stop retries immediately. After
+fixing a provider key, request or upstream route, retry the affected work ID.
+An upstream region rejection requires changing that provider's actual egress;
+changing the Taskix request alone does not repair it. Tool calls are required
+when tools are supplied, and the original final step is reserved for submission.
+
 ## Inspect, correct and forget
 
 All commands accept global `--project PROJECT_ID` and `--json`. Without an explicit
