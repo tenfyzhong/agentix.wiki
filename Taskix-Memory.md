@@ -462,7 +462,10 @@ corrections, without repeated searches or source reads. Provider/task timeouts,
 tool limits and retries remain unchanged. Insufficient evidence keeps the seed
 unchanged with an explanation. Proposal evidence items use memory ID and
 zero-based quote index; the worker restores literal quotes and their source IDs
-before validation. Unknown records/indices receive correction feedback.
+before validation. Unknown records/indices receive correction feedback. Missing
+evidence reports up to sixteen memory/quote references and the total missing
+count, so the model can reuse the exact originals. Each submitted part requires
+a non-null fact; protocol, container port and published port remain independent.
 Preloaded source author roles distinguish user decisions/assertions from
 assistant observations/inferences; assistant-only user decisions are corrected
 before committing, with evidence checks repeated by the store.
