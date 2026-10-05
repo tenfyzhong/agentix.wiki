@@ -395,13 +395,28 @@ take precedence; memory is not authorization.
 Upgrade the CLI and memory service together to a build containing semantic
 compaction before using these commands.
 
-An explicit later replacement retires obsolete current claims. Source dates and
-original replacement evidence matter; receiving an older statement later does
-not make it current. Mixed memories keep unrelated valid facts separately with
-their original quotations. Unresolved incompatible claims remain `conflicted`
-and searchable; deep answers citing them report insufficient evidence. Human
-edits are protected from automatic replacement. Historical versions remain
-available with `memory show --revision`.
+New extraction emits one memory per independently updateable fact. Each `fact`
+has a canonical entity, one attribute, qualifiers distinguishing applicability,
+and a value. Project/entity/attribute/qualifiers identify the fact independently
+of its wording and value. Deployment path, autostart, REALITY domain, client SNI
+and independent protocol/port settings remain separate.
+
+The background writer checks exact fact matches and bounded related evidence.
+A new fact becomes `active`; an identical fact/value merges evidence; a confirmed
+later value makes the old record `superseded` and creates a new `active` record.
+The database permits at most one active version per fact identity, including
+concurrent writes. Original source dates establish precedence; late ingestion
+cannot overwrite newer knowledge. Uncertain incompatible claims become
+`conflicted`. Ordinary search, context and lists return only active, unexpired
+records; the read-only Agent tool `memory_conflicts`, `list --all` and explicit
+ID/history inspection expose unresolved claims separately. Human records are
+protected. Evidence, revision and lease guards apply to the whole transaction.
+
+Successful atomic writes are already reconciled and do not require another
+automatic compact. Schema 3 migration marks old mixed records dirty once,
+including previously compacted records. Upgrade the CLI and memory daemon
+together: older writers do not understand the fact identity constraint. Migration
+preserves sources/history and does not itself call a model.
 
 The service schedules low-priority semantic compaction when memory is added or
 updated. Existing history is processed once in batches of at most ten dirty
@@ -440,16 +455,20 @@ The limit is 1–100; output reports `scanned`, `scheduled`, `work_ids` and
 `next_after`. This schedules work rather than waiting for semantic completion.
 Inspect returned work IDs with `memory work`. Manual scheduling ignores the
 observed-revision/debounce checks but retains duplicate-work and protected-record guards.
-Compaction merges, resolves replacement or conflict, and preserves evidence and
-versions. Original seed quotations are restored before validating a rewrite.
-For overlapping claims about the same current configuration in the same entity,
-scope and conditions, it merges valid deployment/client facts into an existing
-canonical record and marks older records `superseded`, linked by `superseded_by`.
-Changing both records to the same current hostname is not deduplication. Original
-quotes and historical versions remain available, while default retrieval uses the
-one effective current fact. Different scopes may validly share a hostname; the
-model uses original evidence and confirmed decisions rather than string equality
-or update timestamps. Human records and the evidence budget remain protected.
+Compact splits a legacy mixed record into independent atomic facts. For example,
+a record containing deployment path, autostart and domain produces three records.
+When only the domain changes later, its old version becomes superseded and its
+replacement becomes active; path and autostart remain unchanged. Existing atomic
+facts are reused only for matching identity/value or guarded replacement.
+Overlapping legacy records become superseded after every remaining fact and
+literal quotation is preserved. Each part displays `derived_from` IDs, and the
+store retains the complete one-to-many lineage and original revisions. A mixed
+record's `superseded_by` points to the first part. No unrelated attributes are
+merged into an umbrella configuration. A domain and SNI may legitimately share
+`www.sakura.ad.jp`; there is one active domain fact, not one textual occurrence
+across all attributes. Altered quotations receive correction feedback before
+writing; invalid evidence or stale guards roll back all parts and retirements.
+Human records and the evidence budget remain protected.
 Exhausted work remains suspended until an explicit retry, manual compact or
 changed memory revision. It does not authorize forgetting, reclaim version/source storage, or
 prove every conflict was found by bounded retrieval.
@@ -534,8 +553,9 @@ User decisions and assertions require at least one user quotation when evidence
 is supplied. Assistant quotations can supply separately attributed proposal
 context, but cannot establish a user decision alone. The extraction model must
 still verify that the user actually selected or confirmed the quoted proposal.
-Conflicts remain marked and searchable; superseded, archived, forgotten and
-expired items are excluded from default recall. `list --all` and historical
+Conflicts remain inspectable separately. Default recall includes only active,
+unexpired records; conflicted, superseded, archived and forgotten records are
+excluded. `list --all` and historical
 `show` preserve inspection. Forget is a logical lifecycle operation with evidence
 suppression, not physical erasure of source conversations or old versions.
 Suppression includes evidence from every historical version of the memory, so
