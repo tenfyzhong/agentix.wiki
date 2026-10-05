@@ -482,6 +482,14 @@ changes after validation.
 Untouched atomic and human snapshots remain unchanged without redundant `keep`
 assessments. Explicit assessments are still validated, atomic changes require
 guarded parts, and every related legacy agent record still needs an assessment.
+An untargeted create of the exact same indexed agent fact/value is normalized to
+a merge using its current ID/revision, without another model call. Different
+values, human records and explicit targets remain subject to normal conflict and
+replacement decisions. Preloaded snapshots share one quotation catalog containing
+each exact receipt/message/quote once; memory evidence arrays retain their original
+index order through catalog references. The worker expands output memory ID/index
+references from the original snapshots and still validates full literal evidence
+and expanded submission size before committing.
 Preloaded source author roles distinguish user decisions/assertions from
 assistant observations/inferences; assistant-only user decisions are corrected
 before committing, with evidence checks repeated by the store.
