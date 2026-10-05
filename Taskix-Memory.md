@@ -442,6 +442,14 @@ Inspect returned work IDs with `memory work`. Manual scheduling ignores the
 observed-revision/debounce checks but retains duplicate-work and protected-record guards.
 Compaction merges, resolves replacement or conflict, and preserves evidence and
 versions. Original seed quotations are restored before validating a rewrite.
+For overlapping claims about the same current configuration in the same entity,
+scope and conditions, it merges valid deployment/client facts into an existing
+canonical record and marks older records `superseded`, linked by `superseded_by`.
+Changing both records to the same current hostname is not deduplication. Original
+quotes and historical versions remain available, while default retrieval uses the
+one effective current fact. Different scopes may validly share a hostname; the
+model uses original evidence and confirmed decisions rather than string equality
+or update timestamps. Human records and the evidence budget remain protected.
 Exhausted work remains suspended until an explicit retry, manual compact or
 changed memory revision. It does not authorize forgetting, reclaim version/source storage, or
 prove every conflict was found by bounded retrieval.
