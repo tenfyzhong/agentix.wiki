@@ -12,10 +12,12 @@ external facts. Keep their source attribution and date, and distinguish them
 from claims about current status. A dated historical assertion does not expire
 merely because the event ended; ongoing external conditions may still need expiry.
 
-Memory maintenance runs in **`taskix memory serve`**, a separate process shipped
+Memory maintenance runs in **`taskix serve`**, a separate process shipped
 in the same executable and release as the task board. It uses the same Taskix
 configuration file. The service is available on macOS, Linux and Windows. This delivery does not install or launch a
-background service automatically.
+background service automatically. The former memory-subcommand service entry
+points have been removed; use the top-level `serve` and `reload` commands.
+Keep the CLI and service on the same build.
 
 ## Enable and operate
 
@@ -42,20 +44,21 @@ reasoning_effort = "low"
 unsupported levels produce a provider error without silently changing the model
 or effort. Omission sends no effort setting. Responses receives `reasoning.effort`;
 Chat Completions receives `reasoning_effort`. This setting applies to extraction,
-consolidation, repository review and deep queries. `taskix memory reload` applies
+consolidation, repository review and deep queries. `taskix reload` applies
 changes to new work; running loops retain their configuration snapshot.
 
 Export `TASKIX_MEMORY_ENABLED=true` or `1` to the CLI, agent host and memory
 service. Unset or any other value disables memory. Hooks read this variable
 directly and skip memory CLI calls when disabled; the CLI uses the same rule.
 Provider, embedding, projection and retrieval settings remain in `config.toml`.
+There is no `[memory].enabled` configuration option.
 
 Provide the named provider credential to the **service process**, then run:
 
 ```sh
 export TASKIX_MEMORY_ENABLED=true
 taskix memory doctor
-taskix memory serve
+taskix serve
 # From another terminal in a registered project:
 taskix memory status
 taskix memory search 'offline deployment'
@@ -63,7 +66,7 @@ taskix memory search 'offline deployment'
 
 Use a process manager such as launchd or a systemd user unit to run the same
 foreground command if desired. Give it an absolute executable/config path and
-configure the required provider credentials. On macOS/Linux, `memory serve`
+configure the required provider credentials. On macOS/Linux, `taskix serve`
 loads a complete exported environment snapshot from the user's account login
 shell using `-lc`, following Agentix's Codex startup approach. Override the shell
 with `TASKIX_LOGIN_SHELL`, an absolute executable path supplied to the service.
@@ -76,7 +79,7 @@ The service then uses `exec` to restart itself once with the snapshot before
 loading configuration or initializing providers. The executable, arguments,
 working directory, PID and standard streams are preserved, so launchd/systemd
 continue supervising the same process. No global process environment is mutated.
-Only `memory serve` performs this lookup; ordinary commands, diagnostics and
+Only `taskix serve` performs this lookup; ordinary commands, diagnostics and
 configuration reload do not. Windows uses the environment supplied by its
 launcher and does not invoke a Unix login shell.
 
@@ -90,7 +93,7 @@ If Fish is your account login shell, export `TASKIX_MEMORY_ENABLED`, service API
 keys, proxy settings and Jev variables in its configuration with `set -gx`, outside `status is-interactive`
 guards. Variables set only in an existing terminal are not available to a new
 login shell started by a service manager. The main agent's subscription is not
-provider authentication. Homebrew formulae can invoke `taskix memory serve`
+provider authentication. Homebrew formulae can invoke `taskix serve`
 directly without a Fish dependency or a shell wrapper.
 
 Ctrl-C stops service background loops; Unix
@@ -110,18 +113,51 @@ configuration is invalid or the vault is missing. Missing provider credentials
 leave the service available for FTS and manual edits; maintenance reports its
 provider error. Invalid full service configuration prevents startup or reload.
 
-`taskix memory reload` applies a validated snapshot to future work. In-flight
+`taskix reload` reloads the running service's startup configuration file and
+applies a validated snapshot to future work. The client's `--config` selects the
+service to contact; it does not replace the service's startup configuration path.
+Reload does not require a registered Project. In-flight
 loops finish with their original model/settings. Query admission limits retain
 process-wide accounting across reloads. Named providers also share admission across old and new model instances; changing
 `max_in_flight` updates this shared budget. Lowering it lets active requests
 finish and withholds new requests until usage falls below the new limit.
-Database paths, enabled state and IPC connection/size limits require a restart; an incompatible reload keeps
+Database paths, enabled state, IPC connection/size limits and logging settings
+require a restart; an incompatible reload keeps
 the running configuration intact. `memory doctor` checks configuration,
 credential availability, database identity and service availability without a
 model request. Credential availability in doctor refers to the CLI environment;
 `service.provider_errors` describes the running process. `doctor` and `status`
 also report an uninitialized database when its parent directory is missing,
 without creating that directory.
+
+## Service logs
+
+`taskix serve` writes tracing logs to stderr. To also write files, add these
+top-level sections to the same configuration file:
+
+```toml
+[logging]
+level = "info"
+
+[logging.file]
+enabled = true
+path = "~/.local/state/taskix/taskix.log"
+rotation = "daily"
+max_files = 7
+```
+
+File logging is disabled by default. Parent directories are created automatically.
+`RUST_LOG` overrides the configured filter. Rotation accepts `never`, `minutely`,
+`hourly` or `daily`; rotated filenames append a UTC timestamp. `max_files`
+limits retained rotated files, not their size; `never` leaves one unbounded file.
+Normal CLI commands do not initialize logging.
+
+Logs include startup, successful reload, shutdown, fatal errors and changed
+background-operation errors. Repeated identical background errors are suppressed
+until recovery or a changed error. Login-shell environment diagnostics occur
+before logging initializes and appear only on stderr. Restart after changing
+logging settings; `taskix reload` rejects those changes and keeps the active
+configuration intact.
 
 ## Optional Jev extraction screening
 
@@ -142,7 +178,7 @@ process**, just as for the host plugin:
 
 Missing or invalid Jev settings bypass screening without blocking extraction.
 Changing a service process's environment requires restarting it. On macOS/Linux,
-the restart reads a fresh login-shell snapshot; `memory reload` updates only the
+the restart reads a fresh login-shell snapshot; `taskix reload` updates only the
 configuration. Changing a shell or the main agent's environment does not update
 an already running service.
 
@@ -536,7 +572,7 @@ The command also requires the actual Project repository directory and validates 
 before enqueueing work. Process events and stderr retain partial request diagnostics
 on timeout or cancellation; partial output is never accepted as a complete reply.
 Generated Markdown is never edited directly. See the repository's
-[memory acceptance guide](https://github.com/tenfyzhong/agentix/blob/feat/memory-compaction/docs/taskix-memory-acceptance.md)
+[memory acceptance guide](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory-acceptance.md)
 for the opt-in command and diagnostic artifact handling.
 Exhausted work remains suspended until an explicit retry, manual compact or
 changed memory revision. It does not authorize forgetting, reclaim version/source storage, or
@@ -727,7 +763,7 @@ credentials or authentication, so other local users can access a known port.
 Both transports share bounded JSON framing, concurrency limits and request
 timeouts. Stalled clients are cancelled without blocking service shutdown.
 
-On Windows, run `taskix memory serve` in a console or configure Task Scheduler to
+On Windows, run `taskix serve` in a console or configure Task Scheduler to
 launch it under the same user as the CLI/plugins. This command does not register a
 Windows Service Control Manager service. Use the same absolute `--config` path
 for the service and clients. The standalone Python/rclone backup script still
