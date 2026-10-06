@@ -429,7 +429,9 @@ take precedence; memory is not authorization.
 ## Consistency and incremental compaction
 
 Upgrade the CLI and memory service together to a build containing semantic
-compaction before using these commands.
+compaction before using these commands. Compaction primarily splits legacy mixed
+memories and repairs records that have not yet been organized into atomic facts; new
+atomic writes reconcile their facts as part of the write transaction.
 
 New extraction emits one memory per independently updateable fact. Each `fact`
 has a canonical entity, one attribute, qualifiers distinguishing applicability,
@@ -457,9 +459,9 @@ including previously compacted records. Upgrade the CLI and memory daemon
 together: older writers do not understand the fact identity constraint. Migration
 preserves sources/history and does not itself call a model.
 
-The service schedules low-priority semantic compaction when memory is added or
-updated. Existing history is processed once in batches of at most ten dirty
-records per unarchived Project per pass. Progress is durable per revision, so
+The service schedules low-priority semantic compaction for eligible dirty
+revisions after memory writes. Existing history is processed once in batches of
+at most ten dirty records per unarchived Project per pass. Progress is durable per revision, so
 startup recovers unfinished work without reassessing unchanged completed records.
 Only active/conflicted, nonexpired Agent memories qualify for model work. Human
 and retired revisions stay out of the dirty candidate index; suspended failures
@@ -623,6 +625,7 @@ Follow `next_offset` until `complete`. This handles legacy bound Job messages;
 enabling memory does not scan all existing Jobs automatically. Source changes
 cancel unfinished old extraction/consolidation work. Completed memories remain
 versioned and are reconciled by subsequent evidence, not erased with a turn.
+Cancelling a source Job also invalidates its supported facts as described below.
 
 Create/update takes a JSON memory document, for example:
 
@@ -659,8 +662,8 @@ is supplied. Assistant quotations can supply separately attributed proposal
 context, but cannot establish a user decision alone. The extraction model must
 still verify that the user actually selected or confirmed the quoted proposal.
 Conflicts remain inspectable separately. Default recall includes only active,
-unexpired records; conflicted, superseded, archived and forgotten records are
-excluded. `list --all` and historical
+unexpired records; conflicted, superseded, archived, invalidated and forgotten
+records are excluded. `list --all` and historical
 `show` preserve inspection. Forget is a logical lifecycle operation with evidence
 suppression, not physical erasure of source conversations or old versions.
 Suppression includes evidence from every historical version of the memory, so
@@ -683,6 +686,41 @@ without changing the target memory.
 `taskix memory ask 'Why was the hosted approach rejected?'` runs a separately
 limited, read-only Agent query with validated memory/source citations. Ordinary
 search and context requests do not run an Agent loop.
+
+## Cancelled source Jobs
+
+Cancelling a source Job, including through Inbox cancellation or withdrawal,
+invalidates memories supported by its evidence. This is deterministic source
+invalidation; it does not wait for a model or compaction. Affected memories gain
+an `invalidated` revision with `source_job_cancelled`, the Job ID and cancellation
+time in the reason. Original versions, quotations and supersession links remain
+available through explicit historical reads and `memory list --all`.
+
+Any cancelled supporting source invalidates the whole record, including a memory
+that merged evidence from several Jobs. Compacted children are checked against
+their own evidence: an unrelated child is not invalidated merely because it shares
+a legacy parent. Pending/running derived work is fenced, and writes reject revoked
+evidence. Replaying old receipts cannot recreate active facts from cancelled Jobs.
+Worker failures or cancelled background work alone do not invalidate business facts.
+
+Reopening a Job does not restore its old memories. Cancelling a replacement does
+not reactivate its superseded predecessor. An invalidated memory cannot be
+reactivated with `update` or `set-status`; a new independently supported fact must
+use uncancelled evidence. Cancellation history survives Job reopening and deletion.
+
+Online queries synchronize cancellation events before use and recheck after slow
+model/embedding calls. While recovery is catching up, a query can return a retryable
+error instead of stale facts. With the service stopped, search, context and default
+list validate candidate provenance against the task database read-only. This may
+return fewer results than the requested limit without changing stored memory
+status. Deep answers also reject direct citations of cancelled source evidence.
+Previously injected text is not retracted from an agent's existing conversation.
+
+Upgrade Agentix, Taskix, the memory service and the backup script together: this
+behavior requires task schema 21 and memory schema 4. Migration records currently
+cancelled legacy Jobs; it cannot reconstruct cancellations followed by reopening
+before the upgrade. Restore compatible task/memory database pairs so cancellation
+history is preserved. See the [cancelled-source design and recovery boundaries](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory-design.md#cancelled-source-jobs).
 
 ## Obsidian and recovery
 
@@ -779,7 +817,7 @@ For developer validation and derived-data maintenance details, see [verification
 
 ## Architecture and performance audit
 
-The [atomic-memory audit](https://github.com/tenfyzhong/agentix/blob/feat/memory-compaction/docs/taskix-memory-audit.md)
+The [atomic-memory audit](https://github.com/tenfyzhong/agentix/blob/main/docs/taskix-memory-audit.md)
 records invariants, regression coverage and remaining scale boundaries. Local
 SQLite measurements with 100,000 human memories reduced a no-work compact probe
 from about 193 ms to 0.5 ms after excluding ineligible dirty candidates; this is
