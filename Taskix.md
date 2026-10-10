@@ -122,19 +122,19 @@ Directory resolution requires an exact canonical root match for non-Git director
 
 Schema 14 adds transactionally maintained `project_lookup` indexes for canonical roots and Unicode-lowercased document keys. Existing roots are resolved once during migration without rewriting Project IDs, authored names, stored roots, or document paths. If legacy records resolve to the same root, the earliest record retains lookup precedence. Paths unavailable during migration retain their stored identity. Registration and later directory discovery use canonical identities; retargeting a symlink does not move an existing Project to the new target. Upgrade Agentix and Taskix together: older binaries reject schema 14 rather than writing stale indexes.
 
-With a Taskix build that includes `project move`, after moving or renaming a
+With a Taskix build that includes `project mv`, after moving or renaming a
 workspace directory, rebind its existing Project
 before starting an agent or running `context` in the new directory:
 
 ```sh
 taskix project list --json
-taskix project move PROJECT_ID --root /new/workspace
+taskix project mv PROJECT_ID --root /new/workspace
 taskix context
 ```
 
 Run `context` from the new directory. `PROJECT_ID` may also be an unambiguous ID
 prefix or the existing Project name. `--root` defaults to the current directory,
-so from the moved workspace you can run `taskix project move PROJECT_ID`.
+so from the moved workspace you can run `taskix project mv PROJECT_ID`.
 The directory must exist; Git worktrees resolve to their common repository root.
 The command reads the new Git origin and updates `remote`, or clears it if there
 is no origin. Use `--remote URL` to override the detected value, including when
