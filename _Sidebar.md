@@ -17,7 +17,7 @@
 
 ### Taskix
 
-- [Jobs, Tasks, and inboxes](https://github.com/tenfyzhong/agentix/wiki/Taskix)
+- [Issues, Milestones, Jobs and Tasks](https://github.com/tenfyzhong/agentix/wiki/Taskix)
 - [Host plugin setup](https://github.com/tenfyzhong/agentix/wiki/Taskix-Manager)
 - [Obsidian views](https://github.com/tenfyzhong/agentix/wiki/Obsidian)
 - [Project memory](https://github.com/tenfyzhong/agentix/wiki/Taskix-Memory)

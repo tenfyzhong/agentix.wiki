@@ -12,7 +12,7 @@ Record its App ID and Bot User OAuth Token (`xoxb-…`), then create an App-Leve
 
 Agentix generates slash commands automatically at startup. You do not need to manage a manifest file: the adapter writes one only when an update is needed and removes the temporary project after processing, including failures and graceful cancellation.
 
-The bot scopes are `chat:write`, `commands`, `app_mentions:read`, `im:history`, `channels:history`, and `groups:history`. Channel message subscriptions allow edited Inbox messages to be reconciled. Agentix filters ordinary channel text unless it mentions the bot. It does not fetch conversation history or download files.
+The bot scopes are `chat:write`, `commands`, `app_mentions:read`, `im:history`, `channels:history`, and `groups:history`. Channel message subscriptions allow edited message events to be reconciled. Agentix filters ordinary channel text unless it mentions the bot. It does not fetch conversation history or download files.
 
 The internal manifest handling and connection flow follow Slack's [manifest reference](https://docs.slack.dev/reference/app-manifest/) and [Socket Mode guide](https://docs.slack.dev/apis/events-api/using-socket-mode/).
 
@@ -59,7 +59,7 @@ Exported `http_proxy`/`HTTP_PROXY` and `https_proxy`/`HTTPS_PROXY` apply to Slac
 - Use `/agentix /help` to see commands. The text after `/agentix` is passed unchanged as an Agentix command or prompt.
 - In a thread, mention the bot on every message. Each thread has its own attachment, separate from the parent channel and sibling threads. Replies remain in that thread. Slack does not support custom slash commands inside threads; use mentions there.
 - Approval and plan-input buttons use the same single-use action tokens as other channels. Consumed controls are removed and the result is shown in place.
-- Submit editable Inbox items as messages, such as `@Agentix /inbox investigate the failure`. Slack slash-command invocations are not editable message sources.
+- Create an Issue with `@Agentix /issue new investigate the failure` or `/issue new investigate the failure`. Use explicit Issue edit controls to revise requirements; editing the source message does not modify the Issue.
 
 Thread replies route to their thread's session; they do not fetch or automatically quote the parent message. File-only messages are ignored. Long output is bounded to Slack's block limits with a visible truncation marker. Nonterminal stream and working-duration updates have a two-second minimum interval; final results bypass that interval.
 

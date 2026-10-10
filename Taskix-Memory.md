@@ -689,7 +689,7 @@ search and context requests do not run an Agent loop.
 
 ## Cancelled source Jobs
 
-Cancelling a source Job, including through Inbox cancellation or withdrawal,
+Cancelling a source Job, including through Issue cancellation,
 invalidates memories supported by its evidence. This is deterministic source
 invalidation; it does not wait for a model or compaction. Affected memories gain
 an `invalidated` revision with `source_job_cancelled`, the Job ID and cancellation

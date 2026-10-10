@@ -35,23 +35,25 @@ Unknown or malformed slash commands return a parsing error and the same state-aw
 
 When `task_board.enable = true` and `[task_board].config` points to a taskix configuration, `/dashboard` lists projects with actions to open their boards. After attachment, `/board` shows the current session's task board and `/jobs` lists its associated Jobs. Select a Task or Job to read its Markdown details; Job details link to associated Tasks, and Task details include a **Job** button. `task_board.enable` defaults to `false`; when disabled, the task board is not started and its commands are omitted from IM menus and help. Legacy `/tasks [job-or-project]` and `/task <id>` remain typed shortcuts and are not added to command menus.
 
-An attached session can claim a Task and use state actions; Block, Wait, and Fail request a reason, and `/cancel` clears that input. The agent publishes a Plan through taskix before Start is allowed. Done is offered only during execution. IM does not create Jobs/Tasks or edit Plan bodies. See the [task board workflow](https://github.com/tenfyzhong/agentix/wiki/Taskix#agentix-integration).
+An attached session can claim a Task and use state actions; Block, Wait, and Fail request a reason, and `/cancel` clears that input. The agent publishes a Plan through taskix before Start is allowed. Done is offered only during execution. Issue execution controls can create a linked Job round; IM does not decompose Tasks or edit Plan bodies. See the [task board workflow](https://github.com/tenfyzhong/agentix/wiki/Taskix#agentix-integration).
 
-### Human job submissions
+### Project requirements and execution rounds
 
-After attaching a session in a registered Project, use `/inboxes` to browse its human queue. Filter with the status buttons or `/inboxes TODO` (also `ACTIVE`, `PENDING_REVIEW`, `COMPLETED`, or `CANCELLED`, case-insensitive); `/inboxes ALL` shows all statuses. The `ACTIVE` filter button is labeled **In Progress**. Submit one requirement with `/inbox`:
+Use `/issues [STATUS] [--milestone ID]` to browse Issues; ALL is the default. Status filters are case-insensitive and apply before six-item paging. `/milestones` shows goals and accepted/total/cancelled progress. Without an attachment, select a Project from the picker. Create a requirement with:
 
 ```text
-/inbox Add CSV export
+/issue new Add CSV export
 
 Preserve the current filter and column order.
-- [ ] Include a header row
-- [ ] Cover Unicode values
+- Include a header row
+- Cover Unicode values
 ```
 
-The entire message becomes one `TODO` entry at the end of the Project Inbox. The reply links to its details. After reviewing the agent’s current result, explicitly ask it to take the next Job from the Inbox. Each request takes one eligible entry through the normal task workflow; completion returns control to you and does not start another Job. Submission also works with a read-only attachment and does not start an agent turn.
+The first line becomes the title and the full description becomes the requirement. The reply opens Issue details. Add acceptance criteria through **Edit acceptance** before submitting for review. Browse/edit/acceptance works without an agent session and on read-only attachments.
 
-You can also edit the Project's `Inbox.md`: use `- [-]` to cancel, or delete an unfinished entry to withdraw it. See [Project inbox](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-inbox) for leases, recovery, and cancellation rules. `/cancel` still cancels pending IM input; it does not cancel an Inbox entry.
+**Start**, **Continue** and **New round** select a writable session in the same Project, with existing-session, supported new-session and workspace creation options. One Issue may require several Jobs. A Job ending leaves its Issue active; submit it explicitly after all related Jobs are closed, then accept or reject after verification. Cancel stops unfinished associated work. Reopen preserves history. `/cancel` clears pending IM input or execution selection; it does not cancel the Issue itself.
+
+You can create the same template by right-clicking a registered Project's `Issues/` directory in Obsidian and choosing **New Issue**. Edit Requirement, Acceptance Criteria and Notes inside their protected regions. The shared `Issue.base` filters related Jobs for the open Issue. See [Project Issues](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-issues-and-milestones).
 
 ### Codex commands
 

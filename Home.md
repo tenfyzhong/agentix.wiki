@@ -21,11 +21,11 @@ Agentix connects local Codex, Pi, Oh My Pi, and Claude Code sessions to Telegram
 
 ## Optional Taskix workflows
 
-Taskix works independently of Agentix. Add it when you need Jobs, Tasks, project inboxes, or Obsidian boards.
+Taskix works independently of Agentix. Add it when you need Jobs, Tasks, Issues and Milestones, or Obsidian boards.
 
 | Guide | What it covers |
 | --- | --- |
-| [Taskix](https://github.com/tenfyzhong/agentix/wiki/Taskix) | Configuration, task claims, Plans, project inboxes, Job review, and IM task boards |
+| [Taskix](https://github.com/tenfyzhong/agentix/wiki/Taskix) | Configuration, task claims, Plans, Issues and Milestones, Job review, and IM task boards |
 | [Taskix Manager](https://github.com/tenfyzhong/agentix/wiki/Taskix-Manager) | Install the host plugin for Codex, Claude Code, Pi, or OMP; configure optional Jev routing |
 | [Obsidian](https://github.com/tenfyzhong/agentix/wiki/Obsidian) | Use Obsidian 1.14+ native Bases boards and Taskix Sync |
 | [Project memory](https://github.com/tenfyzhong/agentix/wiki/Taskix-Memory) | Enable the separate memory service, choose models, inspect evidence, and correct memories |

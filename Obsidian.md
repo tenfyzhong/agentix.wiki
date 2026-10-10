@@ -34,7 +34,12 @@ With Taskix Sync connected, managed Kanban views have height `min(600px, 70vh)`.
       YYMMDD-seq-<task-name>.md
   Archived Projects/<project>/
     Board.md
-    Inbox.md
+    Issue.base
+    Milestones.base
+    Issues/
+      YYMMDD-0001-Requirement.md
+    Milestones/
+      YYMMDD-0001-MVP.md
     Jobs/
     Tasks/
 ```
@@ -53,6 +58,7 @@ Run `taskix obsidian setup` with the updated binary to install the updated menu.
 - **Dashboard.base** is a compact native table of active projects: Name (click to open Board), Status, and Updated (recent project activity). It uses read-only formula columns and hides archived projects. Its **Pending review** Kanban view lists all unarchived PENDING_REVIEW Jobs, newest `completed_at` first, then newest `updated_at`. Sync safely replaces the old generated Dashboard.md.
 - **Recent Jobs.base** opens a cross-project board with ACTIVE, PENDING_REVIEW, COMPLETED, and CANCELLED columns. Each column shows all unarchived Jobs, newest `completed_at` first, then newest `updated_at`. The board uses native Kanban; four native status tables also have no item limit. Cards show the project Board link, local update time, and pending-review time when present. Sync safely migrates the registered `Pending Review.base` to the new filename.
 - Click the card title to open the original Job or Task note.
+- **Issue.base** shows Issues by status or Milestone and embeds context-filtered related Jobs; **Milestones.base** shows basic milestone progress.
 - **Board.md** records repository identity, paths, project state, and sync status, and embeds two Bases views of type `kanban`, grouped by status: Job board above Task board. It is the project note, with the Project ID and both `agent/project` and `agent/board` tags. Dashboard and task project links point here; there is no separate Project link on Board. Sync removes the old generated `meta.md` after publishing Board.
 - **Job → Tasks** directly links the task notes, using their filenames as labels.
 - **Tasks/** contains one note for every Task, including tasks without a published plan.
@@ -93,7 +99,7 @@ completed_at: null
 ---
 ```
 
-The note's ID identifies the Task. `plan_id` identifies its published plan, and is null until the first plan is published. `revision` is the only revision field in the document and advances with taskix changes, including Plan publication. The legacy `version` property is removed from Tasks. All generated documents use one property per lifecycle timestamp: `created_at`, `updated_at`, `started_at`, `completed_at`, `pending_review_at`, `cancelled_at`, and `archived_at`, where applicable. Sync and status repair remove `dateCreated`, `dateModified`, and `completedDate`; existing Inbox `created`/`updated` properties migrate to `created_at`/`updated_at`. Canonical values take precedence over duplicate aliases. Lifecycle timestamps use the computer’s local time zone, with an explicit UTC offset appropriate to each instant. Job lifecycle fields, including `created_at`, `completed_at`, and `pending_review_at`, also use local time.
+The note's ID identifies the Task. `plan_id` identifies its published plan, and is null until the first plan is published. `revision` is the only revision field in the document and advances with taskix changes, including Plan publication. The legacy `version` property is removed from Tasks. All generated documents use one property per lifecycle timestamp: `created_at`, `updated_at`, `started_at`, `completed_at`, `pending_review_at`, `cancelled_at`, and `archived_at`, where applicable. Sync and status repair remove `dateCreated`, `dateModified`, and `completedDate`. Canonical values take precedence over duplicate aliases. Lifecycle timestamps use the computer’s local time zone, with an explicit UTC offset appropriate to each instant. Job lifecycle fields, including `created_at`, `completed_at`, and `pending_review_at`, also use local time.
 
 `dependencies` lists prerequisite Task IDs, or is `[]` when there are none. Create the known Tasks and register their dependencies with `task depend TASK PREREQUISITE` before implementation; taskix creates their files and manages the frontmatter. Existing notes gain this property on sync. Dependency edits must go through taskix, and `task start` requires every prerequisite to be DONE in the database.
 
@@ -126,7 +132,7 @@ With Taskix Sync enabled, saved frontmatter `status` edits and native Bases stat
 
 ### Status edits
 
-File events are monitored only inside the configured `documents.directory`, including its subdirectories. Creating, editing, deleting, or renaming notes elsewhere in the vault does not trigger synchronization, even if they contain copied taskix properties or Inbox markers. Moving a file into or out of the monitored directory refreshes registered paths. Setting the directory to `.` monitors the whole vault. If the initial connection fails, automatic event handling stays paused until a successful connection check.
+File events are monitored only inside the configured `documents.directory`, including its subdirectories. Creating, editing, deleting, or renaming notes elsewhere in the vault does not trigger synchronization, even if they contain copied taskix properties . Moving a file into or out of the monitored directory refreshes registered paths. Setting the directory to `.` monitors the whole vault. If the initial connection fails, automatic event handling stays paused until a successful connection check.
 
 | Entity | Requested status | CLI operation |
 | --- | --- | --- |
@@ -145,33 +151,30 @@ Status values must be uppercase strings. Leading and trailing whitespace, includ
 
 Commands requiring a reason receive `Status changed in Obsidian: OLD -> NEW`. All other transitions are rejected. The plugin never claims Tasks or reads lease tokens. Task edits against an active agent lease fail safely.
 
-### Inbox checkbox edits
+### Issue templates, text and status edits
 
-Incomplete Inbox syntax while typing pauses status writes immediately. Taskix Sync waits for five seconds without another malformed edit before showing a parse warning, and reports the same error only once until the document is repaired. A valid saved edit resumes synchronization automatically. Closing the plugin or deleting the file cancels deferred warnings.
+Right-click the registered active Project's exact `Issues/` directory and choose **New Issue**. Enter a title and optional Milestone; Taskix creates the fixed Requirement / Acceptance Criteria / Notes / Related Jobs template and opens its note. Use the same `taskix issue create` command from the CLI. Copied, archived and nested directories are excluded. Keep each editable region's generated start/end markers intact. Saved body edits are imported with a bounded debounce; malformed/duplicated markers pause import and report an error. Deleting a document does not cancel its Issue.
 
-Taskix Sync also monitors registered top-level items in `Projects/<project>/Inbox.md`, querying each entry by the ID in its marker. Run `taskix inbox sync` to register newly authored submissions. Nested checklists, fenced examples and copied Inbox files are ignored. Keep the generated entry ID, state/revision receipt and region markers intact; `taskix sync` upgrades older receipts.
+The shared `Issue.base` provides Issue board, By Milestone and Pending review views. Each Issue embeds **Related Jobs**, filtered by `issue_id == this.id` in the embedding note, including archived Job history. Each Milestone embeds **Milestone Issues**, filtered by its ID. No separate Issue Jobs Base is generated. The Project Board embeds Issue and Milestone views above the existing Job/Task boards.
 
-| Checkbox | Inbox / CLI status | Effect |
-| --- | --- | --- |
-| `- [ ]` | TODO | Queue the item. Reopens a terminal Job to ACTIVE or rejects a pending review while preserving Tasks. Active Inbox/Task leases must be released first. |
-| `- [/]` | ACTIVE | Mark the item in progress without creating a Job or claiming an agent lease. If linked, reopen terminal work or reject pending verification. |
-| `- [r]` | PENDING_REVIEW | Mark an unlinked item pending review. If linked, submit its ACTIVE Job when all non-cancelled Tasks are DONE and at least one exists. |
-| `- [x]` | COMPLETED | Approve a PENDING_REVIEW Job, or an ACTIVE Job with at least one Task and all Tasks DONE, FAILED, or CANCELLED. An unlinked item can complete directly after reopening if cancelled. |
-| `- [-]` | CANCELLED | Cancel unfinished work and revoke its leases. Reopen completed items before cancelling. |
+| Issue status edit | Operation |
+| --- | --- |
+| TODO → ACTIVE | Explicit activation without creating Jobs or claiming Tasks |
+| TODO/ACTIVE → PENDING_REVIEW | Submit after meaningful requirement/acceptance and all related Jobs are closed |
+| PENDING_REVIEW → COMPLETED | Human approval after readiness is checked again |
+| PENDING_REVIEW → ACTIVE | Human rejection with an edit reason |
+| COMPLETED/CANCELLED → TODO | Reopen while retaining Job history |
+| Eligible unfinished state → CANCELLED | Cancel unfinished associated Jobs/Tasks and revoke leases |
 
-Task completion automatically moves the Inbox item to `[r]` with its Job. Verification rejection returns both to ACTIVE (`[/]`); approval produces COMPLETED (`[x]`). Manual checkbox changes never create Jobs. Unlinked items retain their own status; an explicit `inbox claim-next` creates a Job for an eligible unlinked entry. An unleased ACTIVE entry is eligible for an explicit `inbox claim-next`; lease release/expiry returns it to TODO for recovery of the same Job. Cancelled entries must be reopened before completion. Deleted entries cannot be revived, and archived Projects/Jobs must be unarchived first. Invalid edits restore the checkbox and report the CLI error. Deletion retains the existing withdrawal behavior.
+A Job finishing leaves the Issue unchanged. Manual edits never create a Job. The first successful associated Task start activates a TODO Issue. Editing `milestone` resolves the target's registered identity and rejects cross-Project, copied or ambiguous references. Revision guards protect status and Milestone edits. Invalid managed-property edits are restored without replacing authored text; custom properties remain. Existing Task state semantics are unchanged.
 
-Schema 10 migrates old Inbox `IN_PROGRESS` / `DONE` values to `ACTIVE` / `COMPLETED`, recovering PENDING_REVIEW from the linked Job. The CLI still accepts the old names as aliases. Upgrade all database writers together; `sync` updates old receipts and checkbox symbols. Task states remain unchanged.
-
-Changes debounce for 300 ms per note or Inbox entry and execute one at a time with expected revision and a unique idempotency key. Only registered paths with matching identities are eligible; copied notes are ignored. A stale revision refreshes the authoritative state. On failure, status and managed dates are restored without replacing authored bodies or custom properties, and a Notice explains the error. Inbox rollback updates only the matching checkbox and receipt, preserving other entries, links and details. Newer queued edits are protected from older rollback and projection echoes, including multiple entries in one file.
-
-For tracked Task and Job notes, an event that advances the generated revision is reconciled as a taskix projection. If the database has already advanced again, the plugin refreshes the note without reporting a failed user edit or replaying the intermediate status. A subsequent status edit at the queued revision still uses the normal revision and lease guards. Inbox checkbox edits retain their existing receipt checks.
+Status edits debounce for 300 ms and execute serially with expected revision and an idempotency key. Requirement body edits use their bounded import debounce. Registered identity and exact path checks reject copies. Stale revisions refresh the authoritative record. Generated revision changes are treated as publication echoes; newer queued user edits remain protected from older rollback. There is no checkbox parser or legacy source-message synchronization.
 
 A 30-second process timeout is followed by a fresh query of the affected ID because the database may already have committed. A `projection_pending` response means success: the plugin retries `sync --pending` once and reports any remaining document failure without undoing the acknowledged state. If the CLI cannot be reached, a recently confirmed state is restored when available, with an explicit uncertainty notice. If there is no confirmed state, the plugin leaves the file unchanged and reports the failure. Open the note again or reconnect to reconcile it.
 
 The plugin starts with `taskix obsidian connection --json`, which reads only configuration. Opening or editing a note queries `taskix obsidian show ID --json` for its authoritative path, status, revision, and managed display properties without exposing leases or authored content. Startup reconciles only open notes; other notes are reconciled when opened, without replaying offline drift as commands. No full-vault scan or full snapshot is needed. The plugin retains at most 128 recently confirmed records for echo suppression and recovery, plus pending edits. The existing full `obsidian snapshot` command remains available for diagnostics.
 
-CLI writes query the affected records and commit a durable document queue with the state change. Only affected notes, Job summaries/dependency graphs, Project metadata and Inbox entries are synchronized. Job renaming and archival propagate to the associated Task notes. Unchanged content is not replaced, and unrelated Project Boards keep their own sync sequence. Pending publications are processed in batches of 128 and remain recoverable after failure or restart. Automatic recovery uses `sync --pending`; plain `sync` is the full repair/rebuild path. Schema 12 upgrades the per-document registry and schedules one full rebuild.
+CLI writes query the affected records and commit a durable document queue with the state change. Only affected notes, Job summaries/dependency graphs, Project metadata and Issue/Milestone documents are synchronized. Job renaming and archival propagate to the associated Task notes. Unchanged content is not replaced, and unrelated Project Boards keep their own sync sequence. Pending publications are processed in batches of 128 and remain recoverable after failure or restart. Automatic recovery uses `sync --pending`; plain `sync` is the full repair/rebuild path. Schema 12 upgrades the per-document registry and schedules one full rebuild.
 
 Update the CLI and plugin together: the plugin requires the `connection` and `show` subcommands and `sync --pending`. The configured vault root must match the open vault. Commands use a subprocess argument array, without a shell. Plugin unload clears cached and queued state and terminates its subprocesses.
 
@@ -188,8 +191,6 @@ There is no command to import the vault or rebuild SQLite from it. `taskix sync`
 Keep a matched backup of the SQLite database, the document tree, and taskix configuration. Include Taskix Sync settings and any custom Base definitions for the same display on another device. SQLite alone does not retain all published plan bodies or editable Notes. See [data coverage and recovery](https://github.com/tenfyzhong/agentix/wiki/Taskix#data-coverage-and-recovery) for the field coverage and backup procedure.
 
 Job notes include the stored original **Prompt** and a generated **Conversation** of user prompts and agent text replies. Host hooks and Agentix omit injected AGENTS.md/environment context, tool calls, tool results, and reasoning. Conversation uses ordered `Turn N` sections, each with `User input` and `Agent output`; replies within each turn share one Markdown blockquote. Supplementary prompts preserve the original Prompt and earlier turns. Sync also filters legacy injected context from existing notes. When discussion leads to implementation, selected related pending turns are attached in their original order. New Jobs take their Prompt from the earliest selected request; follow-up preserves the existing Prompt. Discussion-only turns remain SQLite drafts without creating Job notes, survive restarts, and expire after 30 days of session inactivity. Existing Job history is retained and is not automatically backfilled. These sections are regenerated from SQLite; see [conversation capture](https://github.com/tenfyzhong/agentix/wiki/Taskix#job-conversation-records).
-
-Inbox items render consecutively without an extra blank line. Telegram message edits and Feishu source refreshes (every 30 seconds) update the same registered Inbox item and document while preserving its state and Job link.
 
 Investigation-only, document-only, and simple git commit/push Jobs use `review_policy: none` and complete directly when ready. The default `required` retains review for code changes and mixed Jobs. Related supplements to pending Jobs use `job followup` to return the same Job to ACTIVE, retain existing Tasks, and automatically add them as prerequisites of new Tasks; the dependency graph displays these edges.
 

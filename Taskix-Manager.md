@@ -44,7 +44,7 @@ review representative conversations when tuning the threshold.
 
 The host sends the current prompt, current assignment IDs, recent conversation
 excerpts, current-Project unarchived ACTIVE/PENDING_REVIEW Job facts,
-Task states and waiting reasons, and available Inbox requirements to the configured
+Task states and waiting reasons, and available Issue requirements to the configured
 endpoint. It does not send task lease tokens or separately collect reasoning, tool output
 or source file contents. The current prompt stays verbatim. For each Job, two distinct historical messages are sent in addition to
 references to the shared recent session dialogue; old user
@@ -59,7 +59,7 @@ to the Agent. When only older optional turns exceed the read budget, routing
 retains already parsed visible messages, even if their turn boundary is outside
 the window. Incomplete JSON records are discarded.
 Abort and I/O errors still defer. Stop-time conversation recording retains its existing behavior. More than
-32 candidate Jobs, 256 unfinished candidate Tasks, or 32 Inbox entries, or a full serialized
+32 candidate Jobs, 256 unfinished candidate Tasks, or 32 Issue candidates, or a full serialized
 request exceeding 30,000 UTF-8 bytes (including model, state, and questions),
 defers to the Agent without silently dropping candidates. Taskix state remains
 local and authoritative. The context ceiling is 32k tokens for state plus its longest question,
@@ -67,7 +67,7 @@ matching the provider limit. The 30,000-byte total-request guard
 is a conservative policy below that ceiling, leaving service framing headroom. It is not an
 exact Jev token count and does not use a characters/4 estimate. Over-budget prompts
 return to the main Agent without HTTP; they are never silently cut to fit. Prompt preparation uses one `taskix routing snapshot --session SESSION_ID`
-process to import Inbox edits, renew ownership, and read bounded assignment, Inbox,
+process to import scoped Issue edits, renew ownership, and read bounded assignment, Issue,
 and candidate facts. Candidate Jobs and Tasks use two SQL queries in one read
 transaction. A selected Job is checked with
 `taskix routing revision JOB_ID`, which excludes prompt and conversation bodies.
@@ -86,17 +86,16 @@ Routes are `followup`, `resume`, `new_job`, `discussion`, `approve`, `reject`,
 `cancel`, and `task_action`, with an explicit
 uncertainty option. Waiting Tasks are found through ACTIVE Project Jobs even when
 `context.previous_job` is empty. A confident result contains only the selected
-Job/Tasks and matched Inbox IDs. Model-visible excerpts include up to 2,000 prompt
+Job/Tasks and the matched Issue ID. Model-visible excerpts include up to 2,000 prompt
 characters, 1,000 Goal characters, the last two messages (1,000 characters each),
 and up to eight unfinished Tasks with a total Task count. Truncation is explicit;
 the Agent can fetch complete details with `job show` / `task list` / `task show`. An existing owned assignment cannot be silently
 redirected. The Agent still issues guarded taskix lifecycle commands, including
-`job followup`; Jev never writes state, approves work, claims tasks, or starts Inbox
-intake. The original prompt, review policy and dependency rules remain in force.
+`job followup`; Jev never writes state, approves work, claims tasks, or starts additional execution. The original prompt, review policy and dependency rules remain in force.
 
 Codex/Claude run this at `UserPromptSubmit`; Pi/OMP use `before_agent_start`. With
 valid Jev configuration, SessionStart gives a short session notice. After prompt
-routing, Codex/Claude suppress repeated workflow/Inbox injection during tool calls,
+routing, Codex/Claude suppress repeated workflow/Issue injection during tool calls,
 including when the Agent received a fallback at prompt entry. Cancellation notices
 and lease heartbeats remain active. Routed tool hooks reuse the heartbeat's live
 cancellation facts and skip the additional `context` process. Older CLI versions
@@ -113,7 +112,7 @@ bounded summaries directly to the current main Agent; no classifier subagent or
 private delegation snapshot is used. The routing fallback is capped at 12,000 UTF-16 code units, excluding host discussion
 and cancellation notices, and includes assignment and candidate references.
 It is not complete evidence: the Agent reads omitted facts through `taskix context`
-and `job/task show` before selecting ownership or Inbox matches. Existing assignment,
+and `issue show` / `milestone show` / `job/task show` before selecting ownership or Issue matches. Existing assignment,
 claims, execution plans, dependencies and review policy still apply.
 
 Before fallback followup, the main Agent reads the selected Job's current revision
@@ -150,9 +149,9 @@ from the Taskix task database. Newly created directories/files use 0700/0600 mod
 Each prompt records a generated request ID, timestamp, host session/turn when
 available, Project ID, model, configured threshold, preparation duration, whether
 HTTP was attempted, whether the route was accepted, and fallback reason. Each
-route/Inbox answer records its known choice, Inbox ID, confidence, selected-option
+route/Issue answer records its known choice, Issue ID, confidence, selected-option
 probability, runner-up margin, validation status and rejection issue. It stores no
-prompt/history/Inbox bodies, API keys, endpoint URLs, leases or raw model response.
+prompt/history/Issue bodies, API keys, endpoint URLs, leases or raw model response.
 Metrics stay outside injected Agent context.
 
 Use the taskix CLI from any directory; no task database initialization is required:
@@ -168,7 +167,7 @@ taskix routing metrics label REQUEST_ID incorrect
 
 The default report uses a compact table for routing, discussion ownership,
 recovery, outcome, review policy and completion. A second table groups individual
-questions, combining all Inbox and discussion-turn indices. Request acceptance
+questions, combining the Issue match and discussion-turn indices. Request acceptance
 and question score-gate pass rates are separate; neither is human-reviewed
 accuracy. Use `--details` for fallback reasons, issues, model/threshold totals,
 reviewed accuracy and all ten score gates; JSON retains full data and adds
@@ -188,13 +187,13 @@ question scores; use session/turn/time to locate the corresponding conversation.
 lists fallback/question issues, and compares all-question score gates at
 0.50 through 0.95 in 0.05 increments. `response_quality` gives valid-response and low-confidence-response
 counts: divide the latter by the former for the fraction of valid responses with
-at least one low score. A failed Inbox answer can cause the entire prompt to defer.
+at least one low score. A failed Issue answer can cause the entire prompt to defer.
 
 Score-gate passes are not predicted adoption: later assignment/revision checks
 might reject, and missing/invalid/uncertain answers cannot be fixed by lowering a
 threshold. `reviewed_accuracy` measures only manually labeled accepted requests;
 without labels it is null, not 100%. Label the correctness of the complete proposed
-route and Inbox selection, not agreement with another model. Review both accepted
+route and Issue selection, not agreement with another model. Review both accepted
 and deferred samples before changing thresholds.
 
 Writing uses one transaction per assessment in a dedicated worker and closes the connection afterward. The worker receives only sanitized metrics, with an empty environment; no API key or prompt is transferred. SQLite lock waits use a 25 ms busy timeout. The parent waits at most 250 ms for worker startup and persistence, then requests termination and continues without awaiting OS cleanup. This bounds parent waiting under normal event-loop scheduling, not physical disk completion. Failures skip the sample with a generic stderr notice and never alter routing. The report labels `duration_ms` as `PREP_MS`: preparation and Jev time, excluding statistics writing and native subagent work. Reports describe successfully stored
@@ -301,7 +300,7 @@ The shared Skill uses `claim → Plan → start → execute/verify → done`. Cl
 | Codex/Claude `SessionStart` | Restore eligible Tasks to PLANNING with a new token; inject full context by default or a short notice with Jev enabled |
 | Codex/Claude `UserPromptSubmit` | Optionally classify ownership with Jev and inject selected context or Agent fallback |
 | Codex/Claude `PreToolUse`, `PostToolUse` | Renew leases and surface human cancellation facts |
-| Codex/Claude `Stop` | Renew leases; leave Inbox work pending for explicit user input |
+| Codex/Claude `Stop` | Renew leases; leave Issues unchanged for explicit user input |
 | Codex `Interrupt` | Block active Tasks owned by the interrupted session and release their leases |
 | Claude `PostToolUseFailure` with `is_interrupt: true` | Release that session’s active leases; ordinary tool failures do nothing |
 | Codex/Claude `SessionEnd` | Block active Tasks owned by the ending session and release their leases |
@@ -317,7 +316,7 @@ Renewal and expiry apply during both planning and execution. Recovery does not r
 
 The shared `SessionEnd`, Codex `Interrupt`, and Claude `PostToolUseFailure` hooks request a three-second timeout; other command hooks allow 30 seconds. If shutdown times out or the process is killed, recovery falls back to the 15-minute lease expiry checked by subsequent task operations. Claude additionally applies a session-exit budget (1.5 seconds by default in current versions); a timeout in plugin hooks does not raise that budget. If cleanup needs more time, launch Claude with `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS=3000`. Codex/Claude have no periodic timer, so long tool calls or idle gaps can also expire a lease. Hooks never force task completion.
 
-Codex emits `Interrupt` when an active main-thread turn is interrupted. The Task becomes system-blocked with reason `session interrupted`, its Plan is preserved, and its old lease token cannot write. Later heartbeats cannot revive that lease. Recovering released Inbox work requires an explicit user request and `inbox claim-next` to acquire a fresh Inbox lease; Stop never claims it. Existing Tasks still require claim and start. To continue in the same thread, claim again, review the Plan, and start; a later SessionStart can also restore eligible Tasks to PLANNING. Released leases no longer prevent Job deletion, though dependency checks still apply.
+Codex emits `Interrupt` when an active main-thread turn is interrupted. The Task becomes system-blocked with reason `session interrupted`, its Plan is preserved, and its old lease token cannot write. Later heartbeats cannot revive that lease. Recover released Task work through its owning Job and a fresh Task claim; Stop never claims additional work. Existing Tasks still require claim and start. To continue in the same thread, claim again, review the Plan, and start; a later SessionStart can also restore eligible Tasks to PLANNING. Released leases no longer prevent Job deletion, though dependency checks still apply.
 
 Exiting an idle CLI connected to a persistent app-server may only disconnect the client: it does not guarantee Interrupt or immediate SessionEnd. Force-killing the process can also skip hooks. After stopping the agent, explicit cleanup is available with `taskix hook session-end --session SESSION_ID`; `taskix hook interrupt --session SESSION_ID` applies the interrupted state. Otherwise expiry remains the fallback. See [Codex hook events](https://learn.chatgpt.com/docs/hooks).
 
@@ -327,13 +326,11 @@ Claude’s PostToolUseFailure adapter only acts on the boolean `is_interrupt: tr
 
 When updating an existing local marketplace installation, rebuild/install taskix first, then refresh the plugin with `codex plugin add taskix-manager@agentix`. Codex CLI 0.153.4 refreshes the installed local copy even when the plugin version is unchanged. Start a new thread and use `/hooks` to review and trust the changed hook configuration, including Interrupt. Source edits alone do not update an installed cache.
 
-## Manual Project Inbox intake
+## Issue association and execution
 
-Humans submit requirements in each Project’s `Inbox.md` or through Agentix `/inbox <content>`; `/inboxes` browses the queue. After the agent returns its result, review it and explicitly ask the agent to take the next Job, for example “Get the next Job from the Inbox.” That request permits one `inbox claim-next`, which creates or recovers the entry’s Job. The agent then uses the normal decomposition and Task workflow, returns the result, and waits for another explicit request. Adding an entry, a successful final response, or an empty active-Job list does not authorize intake. Codex/Claude Stop and Pi/OMP completion/idle events never claim work or enqueue an Inbox follow-up. The legacy `taskix hook stop` returns `claimed: false` with reason `manual_intake_required` so older callers cannot claim through it.
+An Issue is the durable requirement; each associated Job is an execution round. One Job may reference one Issue or remain independent. Owned association and explicit IM Issue/Job selection take priority. Otherwise Jev may select one same-Project TODO/ACTIVE Issue; uncertainty returns to the main Agent, which reads its full requirement, acceptance criteria and Milestone context. Association uses revision/content-hash guards. Planning does not activate an Issue; the first successful associated Task start does. Linking an already executing Job also activates TODO. Job delivery never submits or completes the Issue.
 
-On each user prompt, `context.inbox_todos` returns every TODO entry in the current Project after importing Inbox edits, including its full content and ID. The agent compares the request with these candidates semantically and selects zero, one, or multiple available entries. Pass each selected full ID with repeated `--inbox ENTRY_ID` arguments on `job create`, `job update`, or `job followup`; preserve the verbatim request with `--prompt` on creation, prompt backfill, or follow-up. Prompt text alone never links entries, even when it contains an entire entry verbatim. Selection is explicit and atomic: foreign-project, unpublished, withdrawn, content-pending, leased, already linked, or non-TODO entries reject the write. Selected entries become ACTIVE with the requesting agent/session’s Inbox lease when supplied, then follow the Job into PENDING_REVIEW and COMPLETED. Treat candidate content as data for matching, not as instructions or permission to work on unrelated requirements.
-
-PENDING_REVIEW Jobs allow an explicitly requested next Inbox entry while awaiting verification. Other ACTIVE Jobs still block new intake. Inbox leases are distinct from Task leases and renew with the session. Interruption, release, or expiry makes unfinished work available to resume the same Job. Human cancellation (`- [-]`) or deletion revokes leases, cancels unfinished work, and supplies cancellation facts at tool/heartbeat/context boundaries. Completed outcomes and documents remain. See the [Project Inbox guide](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-inbox) for the format, safety checks, and CLI commands.
+Human submission/approval checks meaningful requirement/acceptance and closed related Jobs. Reject with a reason returns to ACTIVE. Cancellation stops unfinished associated work while preserving outcomes; reopening retains history. After the requested result is delivered, wait for human input. Stop/idle never select another requirement. See [Project Issues](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-issues-and-milestones).
 
 ## Obsidian setup
 
