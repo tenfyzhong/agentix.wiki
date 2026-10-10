@@ -43,7 +43,7 @@ host/domain and IP/CIDR entries, or `*` to bypass all proxies.
 
 Agentix uses these settings for Telegram polling, menus, sends, edits and
 callback acknowledgements, and Slack API requests and Socket Mode WebSocket
-upgrades. Taskix uses them for TaskNotes downloads, memory model and embedding
+upgrades. Taskix uses them for memory model and embedding
 requests, and memory triage requests. The legacy Agentix `[network].proxy`
 table is ignored and can be removed; neither CLI configures outbound proxies
 through TOML. Proxy failures return errors without falling back to direct

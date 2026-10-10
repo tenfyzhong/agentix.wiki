@@ -123,7 +123,7 @@ To create sessions from chat, install and start rmux or tmux before Agentix. The
 
 With [task boards configured](https://github.com/tenfyzhong/agentix/wiki/Detailed-Guide#im-task-boards), use `/dashboard`, `/board`, and `/jobs` to browse work. Use `/inboxes` to view the current project's human queue and `/inbox <content>` to append a requirement; explicitly ask the agent to take the next Job after reviewing its current result. See [Project inbox](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-inbox) for document submission and cancellation.
 
-For Obsidian task views, configure taskix for your vault and run [`taskix obsidian setup`](https://github.com/tenfyzhong/agentix/wiki/Taskix#obsidian-plugin-setup) to install and configure TaskNotes and automatically reload the vault through Obsidian CLI.
+For Obsidian task views, configure taskix for your vault and run [`taskix obsidian setup`](https://github.com/tenfyzhong/agentix/wiki/Taskix#obsidian-plugin-setup) to install Taskix Sync and enable native Bases in Obsidian 1.14 or newer and automatically reload the vault through Obsidian CLI.
 
 Run `taskix --help` to browse commands and `taskix <command> --help` to see each group's subcommands and descriptions. For a specific operation, use nested help such as `taskix task claim --help` or `taskix plan create --help`.
 

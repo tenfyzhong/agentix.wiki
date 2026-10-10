@@ -27,7 +27,7 @@ Taskix works independently of Agentix. Add it when you need Jobs, Tasks, project
 | --- | --- |
 | [Taskix](https://github.com/tenfyzhong/agentix/wiki/Taskix) | Configuration, task claims, Plans, project inboxes, Job review, and IM task boards |
 | [Taskix Manager](https://github.com/tenfyzhong/agentix/wiki/Taskix-Manager) | Install the host plugin for Codex, Claude Code, Pi, or OMP; configure optional Jev routing |
-| [Obsidian](https://github.com/tenfyzhong/agentix/wiki/Obsidian) | Install TaskNotes and Taskix Sync, configure statuses, and use the views |
+| [Obsidian](https://github.com/tenfyzhong/agentix/wiki/Obsidian) | Use Obsidian 1.14+ native Bases boards and Taskix Sync |
 | [Project memory](https://github.com/tenfyzhong/agentix/wiki/Taskix-Memory) | Enable the separate memory service, choose models, inspect evidence, and correct memories |
 | [Backup and recovery](https://github.com/tenfyzhong/agentix/wiki/Backup-and-Recovery) | Configure rclone, schedule backups, verify archives, and restore safely |
 
