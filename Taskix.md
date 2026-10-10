@@ -4,7 +4,7 @@
 
 ## Model and concurrency
 
-A Project identifies a Git repository or stable directory. Git worktrees share their repository's common directory and reuse one Project. Jobs represent independently acceptable requirements, while Tasks are executable steps. New requirements after delivery create new Jobs; completed and cancelled Jobs can be manually archived into `Jobs/Archived/`. Unarchived Jobs, including completed ones, remain directly in `Jobs/`. There is no milestone layer or Job-level exclusive lock.
+A Project identifies a Git repository or stable directory. Git worktrees share their repository's common directory and reuse one Project. Issues represent durable requirements with human acceptance. Jobs are execution rounds, while Tasks are leased executable steps. An Issue can span multiple Jobs, and Jobs can remain independent. Basic Milestones group Issues by delivery goal. New execution rounds create new Jobs; completed and cancelled Jobs can be manually archived into `Jobs/Archived/`. Unarchived Jobs, including completed ones, remain directly in `Jobs/`. There is no Job- or Issue-level exclusive lease.
 
 `taskix project archive PROJECT_ID` moves the entire project's note folder from
 `Projects/<project>/` into `Archived Projects/<project>/`. Configure
@@ -405,6 +405,8 @@ The vault is not a complete database export:
 | --- | --- |
 | Current project and Job identity, hierarchy, lifecycle, and revision | Metadata, Job properties, filenames, links, and prose; not a serialized copy of every database field |
 | Current Task identity, status, phase, revision, sequence, and lifecycle dates | Task frontmatter |
+| Issue requirement, acceptance, notes, status, Milestone and revision | Editable protected regions and managed frontmatter; SQLite retains these authored delivery facts |
+| Milestone goal, order, due date and Issue progress | Milestone note and shared Base; progress is computed from current Issues |
 | Plan body, custom properties, Goal, and Notes | Authored note content; SQLite does not retain a complete copy after publication |
 | Task dependencies | Prerequisite Task IDs in Task frontmatter `dependencies`, with navigable links in Job prose; no import contract |
 | Task reasons | Displayed in Job prose; not exported in Task frontmatter |
