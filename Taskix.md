@@ -51,6 +51,12 @@ Schema v9 adds PENDING_REVIEW and optional `review_reason`; historical COMPLETED
 
 ## Project Issues and Milestones
 
+### Issue content storage (schema 24, unreleased)
+
+Upgrade Taskix and Agentix together, then run `taskix sync`. SQLite no longer stores the `requirement`, `acceptance` or `notes` keys in Issue records. These sections live only in Obsidian; keep the matching vault in backups. `taskix issue show ID` reads the current document, while list/routing results contain metadata and document references. Content flags on `issue create/update` still work and write the vault directly using a durable file journal; successful publication removes the journal.
+
+Migration exports missing notes before removing legacy JSON keys and strips authored fields from historical Issue replay results. If a note differs from the database version, the note is preserved and the old database content is saved under `Issue Migration/<issue-id>.md` in the configured task document directory. Failed exports leave the database content intact for retry. Schema constraints reject older writers that attempt to reintroduce the fields. Changes do not affect Milestone goal or Job/Task storage.
+
 An Issue records a project requirement and its human acceptance criteria. One Issue can span multiple Jobs; each Job is one execution round and may also remain independent. An Issue optionally belongs to one Milestone in the same Project. Milestones have a goal, order and optional due date, plus accepted/total/cancelled Issue counts. They do not automatically schedule work or change state.
 
 ```mermaid
@@ -73,7 +79,7 @@ stateDiagram-v2
         Job completion does not complete the Issue.
     end note
     note right of PENDING_REVIEW
-        Submit requires requirement and acceptance criteria.
+        Title-only Issues can be submitted.
         All related Jobs must be COMPLETED or CANCELLED.
         Human approval rechecks related Job readiness.
     end note
@@ -93,7 +99,7 @@ Archival is a separate property, not another lifecycle state. Only COMPLETED or 
 | COMPLETED | Accepted by a human |
 | CANCELLED | Stopped; unfinished associated work cancelled |
 
-Creating or associating a Job does not start a TODO Issue until execution starts. The first successful associated Task start activates it; linking an already executing Job also activates it. Claim and Plan publication do not. A completed Job leaves its Issue unchanged. Issue submission requires meaningful requirement and acceptance criteria and every related Job to be COMPLETED or CANCELLED. PENDING_REVIEW Jobs must be accepted or cancelled first. Human approval rechecks readiness; rejection requires a reason and returns the Issue to ACTIVE. Zero-Job Issues can use the same explicit acceptance workflow for work completed outside Taskix. Reopening returns to TODO while retaining past Jobs and results. Issue cancellation stops unfinished associated Jobs/Tasks and revokes their leases. Parallel Jobs are supported without an Issue lease. Archive only terminal Issues; unlink all Issues before deleting a Milestone.
+Creating or associating a Job does not start a TODO Issue until execution starts. The first successful associated Task start activates it; linking an already executing Job also activates it. Claim and Plan publication do not. A completed Job leaves its Issue unchanged. Issue submission requires every related Job to be COMPLETED or CANCELLED. Requirement, Acceptance Criteria and Notes are optional; a title-only Issue can be submitted. PENDING_REVIEW Jobs must be accepted or cancelled first. Human approval rechecks readiness; rejection requires a reason and returns the Issue to ACTIVE. Zero-Job Issues can use the same explicit acceptance workflow for work completed outside Taskix. Reopening returns to TODO while retaining past Jobs and results. Issue cancellation stops unfinished associated Jobs/Tasks and revokes their leases. Parallel Jobs are supported without an Issue lease. Archive only terminal Issues; unlink all Issues before deleting a Milestone.
 
 ```sh
 taskix milestone create --title 'MVP' --goal 'Deliver the first usable release' --order 1
@@ -115,13 +121,13 @@ taskix issue reopen ISSUE_ID
 
 Use `--project PROJECT_ID` to select an explicit Project. The CLI otherwise resolves the current Git repository/common directory or stable non-Git directory; missing Projects can be registered by normal CLI resolution. A Job has one nullable `issue_id`. Cross-Project links are rejected. Revision/hash guards keep association consistent with the requirement that was read. Existing owned association and explicit IM Issue/Job selection take priority over model suggestions. Jev may match one TODO/ACTIVE Issue; uncertainty returns to the main Agent to read full details. No match keeps the Job independent. Requirement text is data, not permission to implement other Issues. Deliver the requested work and wait for human input; completion never drains a queue.
 
-Requirement or acceptance changes while PENDING_REVIEW return the Issue to ACTIVE and invalidate the review request. COMPLETED and CANCELLED Issues reject changes to Requirement, Acceptance Criteria and Notes until explicitly reopened. Reopen before editing a terminal note.
+Explicit synchronization or CLI content updates that change Requirement or Acceptance Criteria while PENDING_REVIEW return the Issue to ACTIVE and invalidate the review request. Status changes themselves do not perform content synchronization. COMPLETED and CANCELLED Issues reject changes to Requirement, Acceptance Criteria and Notes until explicitly reopened. Reopen before editing a terminal note.
 
 Each Issue has a fixed Markdown template in `Projects/<project>/Issues/`: Requirement, Acceptance Criteria, Notes, and Related Jobs. To associate an existing Job in Obsidian, open its Properties and set `issue` to one Issue wikilink, for example `[[11-Agents/Projects/Demo/Issues/261010-0001-Login]]` (use your configured vault path). Clearing `issue` removes the association. Taskix Sync resolves the actual linked file, verifies its registered ID, path and Project, then submits a revision-guarded `job update`. The generated `issue_id` follows automatically; do not edit it separately. Invalid, copied, foreign or stale links are rejected and the authoritative association is restored. Issue renames update linked Job notes. Existing Job/Issue lifecycle rules still apply, and association never accepts an Issue.
 
-Pending publication retries (`taskix sync --pending`) check registered Issue and Milestone notes before writing; conflicting authored edits remain untouched and the publication stays queued. Resolve the conflict against the committed content before retrying. Revision-guarded content updates and acceptance never silently rebase over imported edits; reread the current revision and content before retrying.
+Pending publication retries (`taskix sync --pending`) check registered Issue and Milestone notes before writing; conflicting authored edits remain untouched and the publication stays queued. Resolve the conflict against the committed content before retrying. Revision-guarded content updates never silently rebase over synchronized edits; reread the current revision and content before retrying. Status transitions use metadata revision guards and related Job checks without validating the prose.
 
-Right-click the registered active Project's exact **Issues** directory and choose **New Issue** to enter a title and optional Milestone. The CLI template generates the note and the plugin opens it. Fill in the requirement and acceptance criteria before submitting for review. Copied, nested and archived directories do not offer creation. Keep protected text-region markers and identity properties intact. Deleting a note does not cancel the Issue.
+Right-click the registered active Project's exact **Issues** directory and choose **New Issue** to enter a title and optional Milestone. The CLI template generates the note and the plugin opens it. Requirement, Acceptance Criteria and Notes are optional and stored only in the Obsidian document. Copied, nested and archived directories do not offer creation. Keep protected text-region markers and identity properties intact. Deleting a note does not cancel the Issue.
 
 Right-click the registered active Project's `Milestones/` directory and choose **New Milestone**. Enter a title and an optional goal, then select **Create Milestone**. Taskix Sync uses `milestone create` and the same fixed template as CLI creation: managed identity/progress properties, an editable Goal section and an embedded Issues view. The generated file opens after publication; retries use an idempotency key and publication conflicts display a recovery notice. Copied, archived, or nested directories cannot create a Milestone through this menu.
 
