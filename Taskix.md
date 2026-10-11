@@ -4,7 +4,7 @@
 
 ## Model and concurrency
 
-A Project identifies a Git repository or stable directory. Git worktrees share their repository's common directory and reuse one Project. Issues represent durable requirements with human acceptance. Jobs are execution rounds, while Tasks are leased executable steps. An Issue can span multiple Jobs, and Jobs can remain independent. Basic Milestones group Issues by delivery goal. New execution rounds create new Jobs; completed and cancelled Jobs can be manually archived into `Jobs/Archived/`. Unarchived Jobs, including completed ones, remain directly in `Jobs/`. There is no Job- or Issue-level exclusive lease.
+A Project identifies a Git repository or stable directory. Git worktrees share their repository's common directory and reuse one Project. Issues represent durable requirements with human acceptance. Jobs are execution rounds, while Tasks are leased executable steps. An Issue can span multiple Jobs, and Jobs can remain independent. Milestones group Issues by delivery goal and track manual stage status. New execution rounds create new Jobs; completed and cancelled Jobs can be manually archived into `Jobs/Archived/`. Unarchived Jobs, including completed ones, remain directly in `Jobs/`. There is no Job- or Issue-level exclusive lease.
 
 `taskix project archive PROJECT_ID` moves the entire project's note folder from
 `Projects/<project>/` into `Archived Projects/<project>/`. Configure
@@ -138,6 +138,38 @@ Task Properties use a filename-only Job wikilink, such as `job: "[[261010-0003-I
 The root `Issue.base`, beside `Dashboard.base`, aggregates generated Issue notes across all Projects. It provides **Issues** (table), **By status** (Kanban), **By project** (grouped table), and **Archived** views. The first three exclude archived Issues and Projects. Use the native Bases filter menu to combine **Project**, **Status**, and **Milestone** filters; Project links show names; `project_id` remains available for stable-ID filters. There is no item limit. Saved filters and views survive both incremental and full synchronization, even when Obsidian removes the generated comment. Run `taskix sync` after upgrading to create the missing root Base. An unrelated existing `Issue.base` is preserved and reported as a conflict.
 
 `Issue.base` is shared by the Project. Its Issue board, By Milestone and Pending review views display Issues. Each Issue embeds the same Related Jobs view, which filters Job `issue_id` against the current Issue's `id` and includes archived Job history. No separate per-Issue Job Base is generated. Milestone notes embed their related Issues using the same shared Base. Board embeds Issue and Milestone views alongside the existing Job and Task boards.
+
+### Milestone status (schema 25, unreleased)
+
+Milestones start in **PLANNED**. Explicitly start one as **ACTIVE**, then complete
+or cancel it. Completion requires all linked Issues to be COMPLETED or CANCELLED;
+finish, cancel or move unfinished Issues first. An empty Milestone can complete.
+Issue progress never automatically changes Milestone status. Cancellation leaves
+all associated Issues and Jobs unchanged. Reopen COMPLETED/CANCELLED as PLANNED.
+There is no separate Milestone review state.
+
+```sh
+taskix milestone start MILESTONE_ID --expect-revision REVISION
+taskix milestone complete MILESTONE_ID --expect-revision REVISION
+taskix milestone cancel MILESTONE_ID --expect-revision REVISION
+taskix milestone reopen MILESTONE_ID --expect-revision REVISION
+taskix milestone archive MILESTONE_ID --expect-revision REVISION
+taskix milestone unarchive MILESTONE_ID --expect-revision REVISION
+```
+
+Read the current revision with `milestone show`. Archiving is independent of status:
+only terminal stages can be archived, into `Milestones/Archived/`. Unarchive before
+reopening. Linked Issue notes follow the moved Milestone document. Editing the
+Milestone status property in Obsidian uses the same guarded commands; rejected
+changes restore the saved status and display the reason.
+
+The Project's `Milestones.base` defaults to **PLANNED or ACTIVE** and displays
+Status. Remove or change its native filter to see terminal stages. CLI and IM
+lists retain all statuses. Schema 25 migrates existing Milestones to PLANNED;
+upgrade Agentix, Taskix and the Obsidian plugin together and run `taskix sync`.
+Old default Milestone tables gain the status column and open-stage filter;
+customized filters and later filter edits remain intact. The status is a manual
+stage decision: changing or reopening an Issue later does not reopen its Milestone.
 
 ### Managing Issues through IM
 
@@ -612,7 +644,7 @@ policy/progress row. Payload version 1 is a notification summary with
 | Job | `id`, `title`, `name`, `status`, `review_reason`, `archived_at`, `completed_at`, `cancelled_at`, `pending_review_at` |
 | Task | `id`, `title`, `name`, `status`, `phase`, `reason`, `completed_at` |
 | Issue | `id`, `status`, `milestone_id` |
-| Milestone | `id`, `title` |
+| Milestone | `id`, `title`, `status` |
 | Deletion | `id`, `deleted` |
 
 Producers build these summaries directly from typed entities, without serializing
