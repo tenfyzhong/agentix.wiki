@@ -141,12 +141,67 @@ The root `Issue.base`, beside `Dashboard.base`, aggregates generated Issue notes
 
 ### Milestone status (schema 25, unreleased)
 
-Milestones start in **PLANNED**. Explicitly start one as **ACTIVE**, then complete
-or cancel it. Completion requires all linked Issues to be COMPLETED or CANCELLED;
-finish, cancel or move unfinished Issues first. An empty Milestone can complete.
-Issue progress never automatically changes Milestone status. Cancellation leaves
-all associated Issues and Jobs unchanged. Reopen COMPLETED/CANCELLED as PLANNED.
-There is no separate Milestone review state.
+```mermaid
+stateDiagram-v2
+    [*] --> PLANNED: create
+    PLANNED --> ACTIVE: start
+    PLANNED --> COMPLETED: complete [all Issues terminal]
+    ACTIVE --> COMPLETED: complete [all Issues terminal]
+    PLANNED --> CANCELLED: cancel
+    ACTIVE --> CANCELLED: cancel
+    COMPLETED --> PLANNED: reopen
+    CANCELLED --> PLANNED: reopen
+
+    note right of COMPLETED
+        No linked Issue may be TODO, ACTIVE or PENDING_REVIEW.
+        An empty Milestone can complete.
+        Completed and cancelled Issue counts remain separate.
+    end note
+    note right of CANCELLED
+        Associated Issues, Jobs and Tasks are unchanged.
+    end note
+```
+
+| Command (`taskix milestone ...`) | From | To | Preconditions / effect |
+| --- | --- | --- | --- |
+| `create` | No Milestone | PLANNED | Project is not archived; a title is required. |
+| `start ID` | PLANNED | ACTIVE | Sets `started_at`. |
+| `complete ID` | PLANNED or ACTIVE | COMPLETED | Every linked Issue is COMPLETED or CANCELLED; sets `completed_at`. |
+| `cancel ID` | PLANNED or ACTIVE | CANCELLED | Sets `cancelled_at`; no cascade to linked work. |
+| `reopen ID` | COMPLETED or CANCELLED | PLANNED | Clears `started_at`, `completed_at` and `cancelled_at`; preserves Issue associations and history. |
+| `archive ID` | COMPLETED or CANCELLED, unarchived | Same status, archived | Sets `archived_at`; moves the note into `Milestones/Archived/`. |
+| `unarchive ID` | COMPLETED or CANCELLED, archived | Same status, unarchived | Clears `archived_at`; restores the note under `Milestones/`. |
+
+The Project must be unarchived for these commands. Except for `unarchive`, the
+Milestone must also be unarchived. Use `--expect-revision REVISION` to reject stale
+writes; Obsidian status edits supply this guard automatically. Creation initializes revision 1; each subsequent
+successful mutation increments the revision and updates `updated_at`.
+
+Only the lifecycle arrows above are supported: ACTIVE cannot move directly back
+to PLANNED, and a terminal Milestone cannot move directly to ACTIVE or to the other
+terminal state. Reopen first, then start, complete or cancel as appropriate.
+Repeating a transition against its target state is rejected; replaying the same
+idempotency key returns its original result. There is no PENDING_REVIEW state.
+
+Archival is an independent dimension, not a fifth status:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Unarchived
+    Unarchived --> Archived: archive [status is terminal]
+    Archived --> Unarchived: unarchive
+
+    note right of Archived
+        Status remains COMPLETED or CANCELLED.
+        Unarchive before reopening.
+    end note
+```
+
+Completion validates linked Issues at that moment. Subsequent Issue creation,
+reassignment or reopening does not automatically change the Milestone's status.
+Issue progress never starts or completes a Milestone automatically. Deletion is
+separate from lifecycle transitions: unlink or reassign all Issues before deleting
+an unarchived Milestone.
 
 ```sh
 taskix milestone start MILESTONE_ID --expect-revision REVISION
@@ -157,11 +212,10 @@ taskix milestone archive MILESTONE_ID --expect-revision REVISION
 taskix milestone unarchive MILESTONE_ID --expect-revision REVISION
 ```
 
-Read the current revision with `milestone show`. Archiving is independent of status:
-only terminal stages can be archived, into `Milestones/Archived/`. Unarchive before
-reopening. Linked Issue notes follow the moved Milestone document. Editing the
-Milestone status property in Obsidian uses the same guarded commands; rejected
-changes restore the saved status and display the reason.
+Read the current revision with `milestone show`. Linked Issue notes follow moved
+Milestone documents. Editing the Milestone status property in Obsidian uses the
+same guarded commands; rejected changes restore the saved status and display
+the reason.
 
 The Project's `Milestones.base` defaults to **PLANNED or ACTIVE** and displays
 Status. Remove or change its native filter to see terminal stages. CLI and IM
