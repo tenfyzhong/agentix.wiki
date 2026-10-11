@@ -141,6 +141,8 @@ The root `Issue.base`, beside `Dashboard.base`, aggregates generated Issue notes
 
 ### Milestone status (schema 25, unreleased)
 
+Synchronization renames registered legacy `Milestones.base` files to `Milestone.base`, preserving saved views and updating the generated Board embed.
+
 ```mermaid
 stateDiagram-v2
     [*] --> PLANNED: create
@@ -217,7 +219,7 @@ Milestone documents. Editing the Milestone status property in Obsidian uses the
 same guarded commands; rejected changes restore the saved status and display
 the reason.
 
-The Project's `Milestones.base` provides a **Milestones** table and a **Milestone
+The Project's `Milestone.base` provides a **Milestones** table and a **Milestone
 board**. The table defaults to **PLANNED or ACTIVE**. The board shows all four
 statuses as columns (including empty columns), with due dates and Issue counts,
 and supports dragging cards through the normal guarded lifecycle transitions.
@@ -406,7 +408,7 @@ Dashboard.base
 Projects/<project-name>/
   Board.md
   Issue.base
-  Milestones.base
+  Milestone.base
   Issues/
   Milestones/
   Jobs/YYMMDD-seq-<job-name>.md
