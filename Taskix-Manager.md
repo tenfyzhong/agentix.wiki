@@ -166,7 +166,7 @@ taskix routing metrics label REQUEST_ID incorrect
 ```
 
 The default report uses a compact table for routing, discussion ownership,
-recovery, outcome, review policy and completion. A second table groups individual
+recovery, outcome, review policy, completion and memory triage. A second table groups individual
 questions, combining the Issue match and discussion-turn indices. Request acceptance
 and question score-gate pass rates are separate; neither is human-reviewed
 accuracy. Use `--details` for fallback reasons, issues, model/threshold totals,
@@ -176,6 +176,21 @@ Collection remains opt-in. The writer migrates v1 metrics to v2 atomically,
 preserving routing history and labels; the new CLI reads either version without
 migration. Upgrade CLI and plugin together. Past unrecorded lifecycle assessments
 cannot be recovered from the old database.
+
+The seven runtime kinds are `routing`, `discussion`, `recovery`, `outcome`,
+`review_policy`, `completion` and `memory_triage`. Issue association is an
+`issue` question inside `routing`, not an additional Jev request. All four host
+integrations use the shared collectors; memory triage writes the same database
+protocol from the memory service.
+
+Only kinds with retained samples appear in the report. Enable both
+`TASKIX_JEV_ENABLED` and `TASKIX_JEV_METRICS_ENABLED` in the host and memory-service
+processes, using the same `TASKIX_JEV_METRICS_DB` to combine their observations.
+Invalid/disabled Jev configuration and deterministic discussion selection without
+an evaluation do not generate records. Provider errors and preflight fallbacks
+are counted when collection is enabled, but bounded best-effort writes can drop
+samples. Offline replay/evaluation scripts keep separate results; extraction and
+consolidation calls to the memory model are not Jev calls.
 
 
 Add `--json` for the standard taskix response envelope. Reports display text
