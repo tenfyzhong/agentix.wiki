@@ -642,3 +642,11 @@ It captures reusable decisions from visible turns, including unbound discussions
 and retrieves bounded historical context without changing Job routing or ownership.
 Memory uses a separate SQLite database and the existing configuration file.
 See [dual-database backups](https://github.com/tenfyzhong/agentix/wiki/Backup-and-Recovery) before migrating or restoring its data.
+
+## Issue performance and recovery
+
+Issue edits and acceptance checks do not load every related Job prompt or conversation. Cancellation still updates all affected unfinished Jobs and Tasks atomically. IM Milestone lists and selectors fetch six summaries per page and batch progress counts; goal previews show the first 500 characters with an ellipsis, while the full goal remains available in the Milestone note and CLI detail.
+
+A queued full rebuild, including an upgrade rebuild retried with `taskix sync --pending`, imports saved Issue and Milestone text before rendering. Conflicts preserve the edited files and leave publication pending. Resolve the reported conflict and retry; do not recreate an entity whose database write already succeeded. Reopen a terminal Issue before editing its protected text. If text was edited first, retain that draft separately, restore the published text, reopen, then reapply and synchronize the draft.
+
+Regression coverage includes lifecycle/association guards, templates and Bases, Job Issue links, Milestone creation, Project properties, stale revisions, publication retries, cancellation, IM reply ownership and pagination. SQL page limits bound returned data; full lists, rebuilds and cancellation remain proportional to their affected data. Local/mock tests do not establish live IM delivery or production latency.
