@@ -217,8 +217,14 @@ Milestone documents. Editing the Milestone status property in Obsidian uses the
 same guarded commands; rejected changes restore the saved status and display
 the reason.
 
-The Project's `Milestones.base` defaults to **PLANNED or ACTIVE** and displays
-Status. Remove or change its native filter to see terminal stages. CLI and IM
+The Project's `Milestones.base` provides a **Milestones** table and a **Milestone
+board**. The table defaults to **PLANNED or ACTIVE**. The board shows all four
+statuses as columns (including empty columns), with due dates and Issue counts,
+and supports dragging cards through the normal guarded lifecycle transitions.
+The table's status filter does not hide completed/cancelled cards on the board.
+Registered Bases gain the missing board without replacing saved views or custom
+board settings. Synchronization moves the old default global status filter to
+table views. Remove or change the table's native filter to see terminal stages there. CLI and IM
 lists retain all statuses. Schema 25 migrates existing Milestones to PLANNED;
 upgrade Agentix, Taskix and the Obsidian plugin together and run `taskix sync`.
 Old default Milestone tables gain the status column and open-stage filter;
