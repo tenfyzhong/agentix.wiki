@@ -192,6 +192,15 @@ are counted when collection is enabled, but bounded best-effort writes can drop
 samples. Offline replay/evaluation scripts keep separate results; extraction and
 consolidation calls to the memory model are not Jev calls.
 
+New integrations use the shared metrics collectors rather than writing SQL.
+JavaScript uses `withJevMetrics(..., callback, kind)` / `measureDecision`; Rust
+uses typed `DecisionMetric` and `AnswerMetric` with `MetricsCollector::record`.
+Kinds are stable identifiers matching `[a-z][a-z0-9_]{0,63}`, with no type
+whitelist. Standard report tables discover new kinds and questions automatically.
+Collectors preserve the v2 schema, atomic multi-answer writes and the 250 ms
+best-effort budget. See the [developer integration guide](https://github.com/tenfyzhong/agentix/blob/main/plugins/taskix-manager/metrics-schema.md#adding-a-jev-decision)
+for ownership of timing, validation, nested calls and fallback outcomes.
+
 
 Add `--json` for the standard taskix response envelope. Reports display text
 tables by default; list/label use the standard human-readable JSON display.
