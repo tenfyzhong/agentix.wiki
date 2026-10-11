@@ -727,7 +727,7 @@ history is preserved. See the [cancelled-source design and recovery boundaries](
 The service projects read-only memory notes into
 `<documents.directory>/Projects/<project key>/Memory/<memory ID>.md`.
 SQLite stores the complete memory content, properties, evidence and revisions.
-Frontmatter contains identity and lifecycle metadata, such as `id`, `project_id`,
+Frontmatter contains identity and lifecycle metadata, such as `id`, `project_id`, the managed `project` link to the named Project Board,
 `revision`, `status` and timestamps. The complete `content` is rendered in the
 Markdown body with subsections for each field; structured values use indented
 YAML blocks. The `reason` is a separate body section. Neither `content` nor
