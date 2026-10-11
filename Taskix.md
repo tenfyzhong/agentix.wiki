@@ -708,3 +708,10 @@ Obsidian “modified externally, merging changes automatically” notice. It doe
 alter saving or merging, hide other errors, or filter notices for ordinary notes.
 The filter covers existing and new popout windows. Update and reload the Obsidian
 Taskix Sync plugin to apply these changes.
+
+Schema-24 migration also preserves prose before reconciling externally renamed
+Project folders or relocating archived Projects. A changed requirement or
+acceptance invalidates pending review and advances the Issue revision. Terminal
+Issues keep their previously accepted hashes; differing saved vault content and
+the legacy backup are retained, and explicit content synchronization requires
+reopening the Issue. Public mutations cannot override the internal content hashes.
