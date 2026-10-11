@@ -690,3 +690,21 @@ Milestone document progress comes from the same database snapshot as the documen
 A queued full rebuild, including an upgrade rebuild retried with `taskix sync --pending`, imports saved Issue and Milestone text before rendering. Conflicts preserve the edited files and leave publication pending. Resolve the reported conflict and retry; do not recreate an entity whose database write already succeeded. Reopen a terminal Issue before editing its protected text. If text was edited first, retain that draft separately, restore the published text, reopen, then reapply and synchronize the draft.
 
 Regression coverage includes lifecycle/association guards, templates and Bases, Job Issue links, Milestone creation, Project properties, stale revisions, publication retries, cancellation, IM reply ownership and pagination. SQL page limits bound returned data; full lists, rebuilds and cancellation remain proportional to their affected data. Local/mock tests do not establish live IM delivery or production latency.
+
+### Pending Taskix Sync editing changes (unreleased)
+
+Issue and Milestone body synchronization waits for five idle seconds; further
+edits restart that note's timer. Status edits retain their 300 ms delay. The
+plugin persists pending paths in vault-scoped local storage and rereads those
+notes, including closed notes, after reconnect/reload. It clears a pending path
+only after successful synchronization of the current edit. Unloading cancels
+work but keeps this recovery queue; saved prose stays in the Markdown file.
+If local storage is cleared, reopen/edit the note or run `taskix obsidian sync ID`.
+
+Memory notes remain read-only; their edit check waits five idle seconds before
+restoring database content. Read-only warnings and synchronization errors remain.
+For verified Taskix-generated notes, the plugin hides only the exact English
+Obsidian “modified externally, merging changes automatically” notice. It does not
+alter saving or merging, hide other errors, or filter notices for ordinary notes.
+The filter covers existing and new popout windows. Update and reload the Obsidian
+Taskix Sync plugin to apply these changes.

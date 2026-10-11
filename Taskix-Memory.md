@@ -825,3 +825,11 @@ not an end-to-end model or full-service latency measurement. Exact vector search
 broad lexical queries, initial migration and source validation retain costs that
 grow with their selected data. Bounded fact snapshots do not authorize silently
 resolving claims omitted from a snapshot.
+
+### Pending Obsidian editing timing change (unreleased)
+
+The Taskix Sync read-only Memory check runs after five idle seconds, resetting
+when editing continues. Reopening a Memory note checks it again. The restoration
+warning and errors remain visible; only the native English automatic-merge notice
+for verified Taskix-generated notes is filtered. See [Taskix](Taskix#pending-taskix-sync-editing-changes-unreleased)
+for synchronization timing, restart recovery and notification scope.
