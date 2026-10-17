@@ -45,6 +45,9 @@ comments and plugin references are preserved. When both JSON and JSONC exist,
 the installer cleans stale Agentix references in both and adds the current entry
 once to JSONC. Legacy Agentix `tui.json` and singular `plugin` references are removed.
 An update stages the package before replacing the previous installation.
+Reported publication failures during install, update or removal roll back package
+and configuration changes, preserving original symlinks and existing file modes.
+This does not guarantee recovery from a process/host crash or concurrent installers.
 Restart OpenCode after installing or updating. To remove these integrations:
 
 ```sh
@@ -109,15 +112,20 @@ Native tagged history and delivered inbox/user IDs provide turn identity without
 server stamps or prompt fingerprints. Compaction entries do not become user
 prompts. Identical real prompts and attachments retain distinct IDs. Admitting a
 queued prompt does not replace the running Taskix context; native delivery
-activates it. Individual model/tool steps do not complete a turn. A busy native
-execution can include several promoted users and settles them at its terminal
+activates it. Individual model/tool steps and assistant step errors do not complete
+a turn. A busy native execution can include several promoted users and settles them at its terminal
 boundary. Taskix stores minimal active context/ownership in native plugin storage
-for compaction and process-restart recovery.
+for compaction and process-restart recovery. Failed activation can retry with the
+same source ID. Plugin cleanup preserves unfinished native continuation context
+rather than recording a completed reply.
 
 The remote queue accepts up to 128 prompts / 8 MiB, with 256 KiB per prompt. History
 reads are limited to twenty pages of 200 native messages within five seconds.
-Bridge caches retain 4,096 message/alias entries and 8,192 parts / 8 MiB of part
-text, with active identities pinned as needed. Native turn associations retain
+If a turn cannot fit that reconstruction limit, history fails explicitly instead
+of presenting a complete-looking partial turn.
+Bridge metadata/alias caches target 4,096 entries with active identity pinning.
+The separate part-text cache retains at most 8,192 entries / 8 MiB and evicts
+old entries without pinning active text. Native turn associations retain
 IDs rather than full prompt or attachment payloads. These caches do not truncate
 model input or native history. Sidecar checkpoints limit the delta
 journal to 4,096 records / 1 MiB between checkpoints. Hot delivery receipts retain
@@ -127,12 +135,21 @@ deliveries; these limits do not cap a session's lifetime.
 
 Taskix keeps up to 64 inactive native-session wrappers. Idle wrappers stop lease
 timers and check ownership from current context; active owned leases continue
-renewing and are not evicted just to meet the idle limit.
+renewing and are not evicted just to meet the idle limit. Wrappers with active or
+queued dispatcher work are also retained. Taskix dispatch permits sixteen event
+jobs globally and four per session, preserving per-session ordering and applying
+backpressure to the native event stream when full.
+
+Bridge filters foreign-session events and omits unused tool payloads before
+queueing. Selected-session event count remains uncapped during bounded SDK waits
+(normally five seconds). Cache limits therefore do not cap total memory, and the
+receipt archive has no lifetime disk quota.
 
 ## Validation boundary
 
-The installed OpenCode 2.0.32 headless integration passed locally with native TCP
-registration, Taskix schema/skills, attachment history and compaction identity.
+The installed OpenCode 2.0.32 headless integration passed locally through the
+native HTTP server API, covering Taskix schema/skills, attachment history and compaction
+identity. It does not exercise Bridge TCP registration.
 The current production Telegram/Engine/BridgeHub/native-TUI/Taskix chain passed
 with both tmux and rmux, covering native permissions, multiselect answers and
 service-component replacement during a pending permission. The final installed,
@@ -143,7 +160,11 @@ subsequent prompts still ran. Detailed acceptance results are recorded in the
 [integration coverage map](https://github.com/tenfyzhong/agentix/blob/main/docs/integration-coverage.md#opencode).
 Telegram HTTP and provider services are local fixtures; this does not verify live
 IM accounts or production providers. Earlier Linux ARM64/OpenCode 1.19.3 results
-are historical 1.x evidence. Native 2.0.32 headless Linux/Windows CI is wired;
-local macOS validation does not prove a full Linux/Windows IM/TUI chain.
+are historical 1.x evidence. Native 2.0.32 headless Linux/Windows CI exercises the
+HTTP server/plugin boundary; it does not prove a full Linux/Windows IM/TUI chain.
+Separate native tmux/Telegram jobs run on Linux/macOS; Windows native TUI/IM
+acceptance remains unverified.
+Native Feishu/Slack closed loops and live external IM/provider acceptance remain
+unverified.
 [Current 2.x and historical 1.x performance measurements](https://github.com/tenfyzhong/agentix/blob/main/docs/performance.md#opencode-working-set-and-taskix-overhead)
 state their scopes separately and do not establish a zero-regression claim.
