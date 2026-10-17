@@ -2,18 +2,22 @@
 
 Agentix connects to the original OpenCode TUI using its plugin API. OpenCode 1.19.3 or newer is required. Keep that terminal running while using IM; attaching does not start a resumed copy of the agent.
 
+## Availability
+
+OpenCode support is unreleased and currently available from the feature checkout. Build/install Agentix and Taskix from that checkout and use `SOURCE=local` below. `SOURCE=main` becomes usable after this support lands on `main`; published release binaries do not yet include it.
+
 ## Install the plugins
 
-Install Agentix, Taskix, OpenCode, Node.js 24+ and npm. Remote installation also requires Git. Then run from an Agentix checkout:
-
-```sh
-make plugin SOURCE=main HOSTS=opencode
-```
-
-For unpublished changes, use the current checkout:
+Install the matching Agentix and Taskix builds, OpenCode, Node.js 24+ and npm. From the feature checkout, run:
 
 ```sh
 make plugin SOURCE=local HOSTS=opencode
+```
+
+After the support lands on `main`, install from an Agentix checkout with Git available:
+
+```sh
+make plugin SOURCE=main HOSTS=opencode
 ```
 
 Use these Make targets to install OpenCode support. Direct `opencode plugin` installation of the repository package is unsupported: the native installer does not install its nested OpenCode-only dependency or configure both entrypoints.
