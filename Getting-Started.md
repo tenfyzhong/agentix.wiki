@@ -86,7 +86,7 @@ Configure `[agent.pi]` or `[agent.omp]`, start `agentix serve`, and keep the ori
 
 ## OpenCode
 
-Install OpenCode 1.19.3+ and run `make plugin HOSTS=opencode` from an Agentix checkout. Enable `[agent.opencode]`, start Agentix and OpenCode, and select `/sessions opencode`. The installer configures both the TUI bridge and Taskix server plugin. See [OpenCode setup](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for local installs, custom endpoints and state directories.
+OpenCode support is unreleased. Install OpenCode 1.19.3+ and run `make plugin SOURCE=local HOSTS=opencode` from the feature checkout with matching Agentix/Taskix builds. Enable `[agent.opencode]`, start Agentix and OpenCode, and select `/sessions opencode`. The installer configures both the TUI bridge and Taskix server plugin. See [OpenCode setup](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for local installs, custom endpoints and state directories.
 
 ## Claude Code
 

@@ -226,7 +226,7 @@ performed; disable collection when finished. The query tool adds no model calls.
 
 ## OpenCode
 
-OpenCode 1.19.3+ loads the Taskix server plugin separately from the Agentix TUI bridge. Install both with `make plugin HOSTS=opencode`, or use `make plugin SOURCE=local HOSTS=opencode` for the current checkout. OpenCode is not included in the default four-host selection. Restart the host after updating. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths and removal.
+OpenCode 1.19.3+ loads the Taskix server plugin separately from the Agentix TUI bridge. This support is unreleased; install both with `make plugin SOURCE=local HOSTS=opencode` from the feature checkout. After it lands on `main`, `make plugin HOSTS=opencode` installs the remote source. OpenCode is not included in the default four-host selection. Restart the host after updating. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths and removal.
 
 The plugin exposes the structured `taskix` tool, adds the bundled workflow skill to native discovery, routes native prompts before execution, and maintains independent lease state for each native session. It uses the native user message ID as the discussion turn ID, matching Agentix Bridge to avoid duplicate turns when both are installed. Optional Jev settings and guarded Task/Job commands remain shared with the other hosts.
 
