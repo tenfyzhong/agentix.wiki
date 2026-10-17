@@ -83,3 +83,46 @@ Questions appear one at a time. Multiple-choice questions allow selecting severa
 The bridge records accepted delivery IDs before submission and does not automatically resend them after a lost response or restart. An in-flight delivery recovered from disk is marked uncertain and pauses the queue. Inspect `/history` and `/queue`, then use `/queue clear` to abandon the uncertain receipt before submitting a new request if needed. Clearing does not cancel a prompt OpenCode already accepted.
 
 The sidecar directory uses owner-only permissions and contains delivery state. Preserve it when restarting. These local writes support process-restart recovery; they are not a power-loss durability guarantee. See the [technical protocol](https://github.com/tenfyzhong/agentix/blob/main/docs/host-protocol.md#opencode) for implementation boundaries.
+
+## Native turn identity and limits
+
+The bridge's dependency-free server companion records original user-part identity.
+Taskix uses the same generated native-turn contract and stamps idempotently when
+installed. Native compaction summaries and copied prompts remain one user turn,
+including marked repeated text, multipart prompts and attachments. Older history
+without these marks uses a heuristic; identical repeated prompts can be ambiguous.
+
+The remote queue accepts up to 128 prompts / 8 MiB, with 256 KiB per prompt. History
+reads are limited to twenty pages of 200 native messages within five seconds.
+Bridge caches retain 4,096 message/alias entries and 8,192 parts / 8 MiB of part
+text, with active identities pinned as needed. Prompt identity stores fingerprints
+and short prefixes, limited to 4,096 entries / 1 MiB. Projected user parts exclude
+attachment bodies and full text, bounded at 128 user records, 256 parts per user,
+4,096 parts total / 1 MiB. These cache projections do not truncate model input or
+native history. Sidecar checkpoints limit the delta
+journal to 4,096 records / 1 MiB between checkpoints. Hot delivery receipts retain
+2,048 entries / 1 MiB except active work; older receipts remain in a disk archive
+for exact retry deduplication. The archive intentionally grows with distinct
+deliveries; these limits do not cap a session's lifetime.
+
+Taskix keeps up to 64 inactive native-session wrappers. Idle wrappers stop lease
+timers and check ownership from current context; active owned leases continue
+renewing and are not evicted just to meet the idle limit.
+
+## Validation boundary
+
+Isolated macOS tests cover the installed OpenCode 1.19.3 plugins, original
+terminal and IM-created tmux/rmux sessions, actual Taskix CLI and SQLite, streamed
+output, queue/crash recovery, native permission/question replies, compaction and
+session replacement. The production Engine test replaces the Agentix service
+components while a permission is pending and verifies a fresh action works while
+the old token is rejected. Telegram HTTP and model-provider services are local
+fixtures. This does not verify live IM account delivery, production providers,
+all platforms, or complete branch coverage. A separate Linux ARM64 container
+run passed with Node 24.0.0, npm 11.3.0, OpenCode 1.19.3 and source-built Taskix: it
+covered the installed headless TCP integration, native history/skill/tool schema
+and attachment/compaction identity under isolated credentials. It did not run
+the full Linux IM/tmux/rmux chain. Windows native CI is wired but has not been
+executed locally. See the
+[integration coverage map](https://github.com/tenfyzhong/agentix/blob/main/docs/integration-coverage.md#opencode)
+and [performance measurements](https://github.com/tenfyzhong/agentix/blob/main/docs/performance.md#opencode-working-set-and-taskix-overhead).
