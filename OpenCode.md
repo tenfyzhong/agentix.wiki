@@ -135,9 +135,11 @@ The installed OpenCode 2.0.32 headless integration passed locally with native TC
 registration, Taskix schema/skills, attachment history and compaction identity.
 The current production Telegram/Engine/BridgeHub/native-TUI/Taskix chain passed
 with both tmux and rmux, covering native permissions, multiselect answers and
-service-component replacement during a pending permission. The broader native
-TUI control fixture separately covers original terminals, queue/crash recovery,
-compaction and session replacement. Final acceptance results are recorded in the
+service-component replacement during a pending permission. The final installed,
+uninstrumented native TUI suite also passed with tmux and rmux, including original
+terminal isolation, permissions/forms and rejection feedback, queue/crash recovery,
+compaction and session replacement. The denied shell tool was not executed and
+subsequent prompts still ran. Detailed acceptance results are recorded in the
 [integration coverage map](https://github.com/tenfyzhong/agentix/blob/main/docs/integration-coverage.md#opencode).
 Telegram HTTP and provider services are local fixtures; this does not verify live
 IM accounts or production providers. Earlier Linux ARM64/OpenCode 1.19.3 results
