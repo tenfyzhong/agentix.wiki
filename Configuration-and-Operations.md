@@ -283,7 +283,7 @@ For the development workflow, test architecture, CI, and release process, see [C
 
 ## OpenCode
 
-OpenCode 1.19.3+ uses `[agent.opencode]` with `command = "opencode"` and
+OpenCode 2.0.32+ uses `[agent.opencode]` with `command = "opencode"` and
 `state_dir = "~/.local/share/agentix/opencode"` by default. Install its TUI and
 server entrypoints from the feature checkout with `make plugin SOURCE=local HOSTS=opencode`
 until this unreleased support lands on `main`. Export

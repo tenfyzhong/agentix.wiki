@@ -1,6 +1,6 @@
 # OpenCode
 
-Agentix connects to the original OpenCode TUI using its plugin API. OpenCode 1.19.3 or newer is required. Keep that terminal running while using IM; attaching does not start a resumed copy of the agent.
+Agentix connects to the original OpenCode TUI using its plugin API. OpenCode 2.0.32 or newer is required; 2.0.32 is the validated baseline. Earlier 2.0 patches and 1.x are unsupported. Later native API changes require compatibility testing. Keep that terminal running while using IM; attaching does not start a resumed copy of the agent.
 
 ## Availability
 
@@ -8,7 +8,15 @@ OpenCode support is unreleased and currently available from the feature checkout
 
 ## Install the plugins
 
-Install the matching Agentix and Taskix builds, OpenCode, Node.js 24+ and npm. From the feature checkout, run:
+Install the matching Agentix and Taskix builds, OpenCode, Node.js 24+ and npm.
+For the current Homebrew 2.x channel, use `brew install anomalyco/tap/opencode-v2`
+(or `brew upgrade anomalyco/tap/opencode-v2` when already installed), then verify
+`opencode --version`. The legacy `opencode` formula/npm `opencode-ai` channel can
+remain on 1.x; the 2.x npm package is `@opencode/cli`. If the legacy Homebrew
+formula owns the `opencode` link, run `brew unlink opencode` before installing
+`opencode-v2`. Keep existing configuration/authentication files.
+
+From the feature checkout, run:
 
 ```sh
 make plugin SOURCE=local HOSTS=opencode
@@ -20,13 +28,24 @@ After the support lands on `main`, install from an Agentix checkout with Git ava
 make plugin SOURCE=main HOSTS=opencode
 ```
 
-Use these Make targets to install OpenCode support. Direct `opencode plugin` installation of the repository package is unsupported: the native installer does not install its nested OpenCode-only dependency or configure both entrypoints.
+Use these Make targets to configure both native entrypoints. Installing the
+repository package alone does not perform that setup. The plugins use native 2.x
+setup/cleanup objects and plain JSON Schema without Zod or an npm dependency repair.
 
-OpenCode is an explicit selection: bare `make plugin` still targets Codex, Pi, OMP and Claude Code. The installer stages a package under `.agentix-plugin` inside the OpenCode configuration directory and installs its pinned dependency automatically. No manual npm repair is required.
+OpenCode is an explicit selection: bare `make plugin` still targets Codex, Pi, OMP
+and Claude Code. The installer stages dependency-free package directories under
+`.agentix-plugin` inside the OpenCode configuration directory.
 
-The configuration directory is `OPENCODE_CONFIG_DIR`, or `$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. The installer adds separate plugin file URLs to `tui.json`/`tui.jsonc` and `opencode.json`/`opencode.jsonc`. The TUI entrypoint provides Agentix Bridge; the server entrypoint provides Taskix Manager. Existing unrelated configuration, comments and plugin references are preserved. When both JSON and JSONC files exist, the installer removes stale Agentix references from both and adds the current reference once to JSONC.
-
-An update stages its dependency installation before replacing the previous plugin package and configuration. A dependency installation failure preserves that previous installation. Restart OpenCode after installing or updating. To remove these integrations:
+The configuration directory is `OPENCODE_CONFIG_DIR`, or
+`$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. The installer adds
+the Bridge package to `cli.json`/`cli.jsonc` and Taskix Manager to
+`opencode.json`/`opencode.jsonc`, using `plugins`. The Bridge package exports
+`./tui`; Taskix uses its default server export. Existing unrelated configuration,
+comments and plugin references are preserved. When both JSON and JSONC exist,
+the installer cleans stale Agentix references in both and adds the current entry
+once to JSONC. Legacy Agentix `tui.json` and singular `plugin` references are removed.
+An update stages the package before replacing the previous installation.
+Restart OpenCode after installing or updating. To remove these integrations:
 
 ```sh
 make remove-plugin HOSTS=opencode
@@ -56,7 +75,7 @@ For a custom `[server].endpoint`, also export `AGENTIX_CONTROL_ENDPOINT` with th
 export AGENTIX_CONTROL_ENDPOINT=unix:///absolute/path/to/control.sock
 ```
 
-For loopback TCP, including Windows, use an endpoint such as `tcp://127.0.0.1:32198` on both sides. Agentix supplies the configured endpoint and state directory to OpenCode sessions launched from its terminal menu.
+For loopback TCP, including Windows, use an endpoint such as `tcp://127.0.0.1:32198` on both sides. Agentix supplies the configured endpoint and state directory to OpenCode sessions launched from its terminal menu, using `--standalone` so the new native server inherits that environment.
 
 ## Start and attach
 
@@ -76,7 +95,7 @@ An IM model choice updates the native session model. The original TUI still send
 
 Native permission requests appear as IM actions preserving OpenCode's choices: **Allow once**, **Always allow**, and **Reject**. **Always allow** retains OpenCode's native rule scope; it is not limited to the current IM attachment.
 
-Questions appear one at a time. Multiple-choice questions allow selecting several options before **Submit**. An **Other…** path is hidden when the native event explicitly sets `custom: false`. OpenCode's built-in question tool may omit that field, in which case custom input remains available. Agentix submits all answers together; rejection uses OpenCode's question rejection operation. Answering in the original TUI retires the corresponding IM controls. Old buttons cannot answer a later request.
+Questions appear one at a time. Multiple-choice questions allow selecting several options before **Submit**. An **Other…** path is hidden when the native event explicitly sets `custom: false`. Agentix maps native string and multiselect form fields, preserving option values and custom-input rules. Conditional forms, other typed fields and unsupported validation constraints require the native terminal; IM still offers rejection. Agentix submits all supported answers together; rejection cancels the native form. Answering in the original TUI retires the corresponding IM controls. Old buttons cannot answer a later request.
 
 ## Queue recovery
 
@@ -86,20 +105,21 @@ The sidecar directory uses owner-only permissions and contains delivery state. P
 
 ## Native turn identity and limits
 
-The bridge's dependency-free server companion records original user-part identity.
-Taskix uses the same generated native-turn contract and stamps idempotently when
-installed. Native compaction summaries and copied prompts remain one user turn,
-including marked repeated text, multipart prompts and attachments. Older history
-without these marks uses a heuristic; identical repeated prompts can be ambiguous.
+Native tagged history and delivered inbox/user IDs provide turn identity without
+server stamps or prompt fingerprints. Compaction entries do not become user
+prompts. Identical real prompts and attachments retain distinct IDs. Admitting a
+queued prompt does not replace the running Taskix context; native delivery
+activates it. Individual model/tool steps do not complete a turn. A busy native
+execution can include several promoted users and settles them at its terminal
+boundary. Taskix stores minimal active context/ownership in native plugin storage
+for compaction and process-restart recovery.
 
 The remote queue accepts up to 128 prompts / 8 MiB, with 256 KiB per prompt. History
 reads are limited to twenty pages of 200 native messages within five seconds.
 Bridge caches retain 4,096 message/alias entries and 8,192 parts / 8 MiB of part
-text, with active identities pinned as needed. Prompt identity stores fingerprints
-and short prefixes, limited to 4,096 entries / 1 MiB. Projected user parts exclude
-attachment bodies and full text, bounded at 128 user records, 256 parts per user,
-4,096 parts total / 1 MiB. These cache projections do not truncate model input or
-native history. Sidecar checkpoints limit the delta
+text, with active identities pinned as needed. Native turn associations retain
+IDs rather than full prompt or attachment payloads. These caches do not truncate
+model input or native history. Sidecar checkpoints limit the delta
 journal to 4,096 records / 1 MiB between checkpoints. Hot delivery receipts retain
 2,048 entries / 1 MiB except active work; older receipts remain in a disk archive
 for exact retry deduplication. The archive intentionally grows with distinct
@@ -111,18 +131,17 @@ renewing and are not evicted just to meet the idle limit.
 
 ## Validation boundary
 
-Isolated macOS tests cover the installed OpenCode 1.19.3 plugins, original
-terminal and IM-created tmux/rmux sessions, actual Taskix CLI and SQLite, streamed
-output, queue/crash recovery, native permission/question replies, compaction and
-session replacement. The production Engine test replaces the Agentix service
-components while a permission is pending and verifies a fresh action works while
-the old token is rejected. Telegram HTTP and model-provider services are local
-fixtures. This does not verify live IM account delivery, production providers,
-all platforms, or complete branch coverage. A separate Linux ARM64 container
-run passed with Node 24.0.0, npm 11.3.0, OpenCode 1.19.3 and source-built Taskix: it
-covered the installed headless TCP integration, native history/skill/tool schema
-and attachment/compaction identity under isolated credentials. It did not run
-the full Linux IM/tmux/rmux chain. Windows native CI is wired but has not been
-executed locally. See the
-[integration coverage map](https://github.com/tenfyzhong/agentix/blob/main/docs/integration-coverage.md#opencode)
-and [performance measurements](https://github.com/tenfyzhong/agentix/blob/main/docs/performance.md#opencode-working-set-and-taskix-overhead).
+The installed OpenCode 2.0.32 headless integration passed locally with native TCP
+registration, Taskix schema/skills, attachment history and compaction identity.
+The current production Telegram/Engine/BridgeHub/native-TUI/Taskix chain passed
+with both tmux and rmux, covering native permissions, multiselect answers and
+service-component replacement during a pending permission. The broader native
+TUI control fixture separately covers original terminals, queue/crash recovery,
+compaction and session replacement. Final acceptance results are recorded in the
+[integration coverage map](https://github.com/tenfyzhong/agentix/blob/main/docs/integration-coverage.md#opencode).
+Telegram HTTP and provider services are local fixtures; this does not verify live
+IM accounts or production providers. Earlier Linux ARM64/OpenCode 1.19.3 results
+are historical 1.x evidence. Native 2.0.32 headless Linux/Windows CI is wired;
+local macOS validation does not prove a full Linux/Windows IM/TUI chain.
+[Current 2.x and historical 1.x performance measurements](https://github.com/tenfyzhong/agentix/blob/main/docs/performance.md#opencode-working-set-and-taskix-overhead)
+state their scopes separately and do not establish a zero-regression claim.

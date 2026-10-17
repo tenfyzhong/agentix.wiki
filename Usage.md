@@ -83,7 +83,7 @@ See the [bridge installation and capabilities](https://github.com/tenfyzhong/age
 
 ### OpenCode controls
 
-OpenCode 1.19.3+ supports streamed prompts, history, stop, remote queues, new sessions, status, rename, model, compact, diff and skills. Native permissions preserve once/always/reject scope. Questions preserve multiple selection and custom-answer restrictions. See [OpenCode](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for setup, model behavior and uncertain-delivery recovery.
+OpenCode 2.0.32+ supports streamed prompts, history, stop, remote queues, new sessions, status, rename, model, compact, diff and skills. Native permissions preserve once/always/reject scope. Questions preserve multiple selection and custom-answer restrictions. See [OpenCode](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for setup, model behavior and uncertain-delivery recovery.
 
 ### Claude Code controls
 
