@@ -93,9 +93,9 @@ An IM model choice updates the native session model. The original TUI still send
 
 ## Permissions and questions
 
-Native permission requests appear as IM actions preserving OpenCode's choices: **Allow once**, **Always allow**, and **Reject**. **Always allow** retains OpenCode's native rule scope; it is not limited to the current IM attachment.
+Native permission requests appear as IM actions preserving OpenCode's choices: **Allow once**, **Always allow**, and **Reject**. **Always allow** retains OpenCode's native rule scope; it is not limited to the current IM attachment. **Reject** denies the requested tool and sends explicit rejection feedback, allowing the assistant to respond. Use `/stop` to interrupt the whole execution.
 
-Questions appear one at a time. Multiple-choice questions allow selecting several options before **Submit**. An **Other…** path is hidden when the native event explicitly sets `custom: false`. Agentix maps native string and multiselect form fields, preserving option values and custom-input rules. Conditional forms, other typed fields and unsupported validation constraints require the native terminal; IM still offers rejection. Agentix submits all supported answers together; rejection cancels the native form. Answering in the original TUI retires the corresponding IM controls. Old buttons cannot answer a later request.
+Questions appear one at a time. Multiple-choice questions allow selecting several options before **Submit**. An **Other…** path is hidden when the native event explicitly sets `custom: false`. Agentix maps native string and multiselect form fields, preserving option values and custom-input rules. Conditional forms, other typed fields and unsupported validation constraints require the native terminal; IM still offers rejection. Agentix submits all supported answers together; rejection cancels the native form with explicit feedback so the assistant may respond. Use `/stop` to interrupt the whole execution. Answering in the original TUI retires the corresponding IM controls. Old buttons cannot answer a later request.
 
 ## Queue recovery
 
