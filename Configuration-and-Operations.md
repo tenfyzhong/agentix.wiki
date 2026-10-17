@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Copy `config/agentix.example.toml` to `$HOME/.config/agentix/config.toml` and enable one or more named backend tables: `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`. The table name selects the backend, so omit its `kind` field. This is the default path when `--config` is omitted. The required `[channel].kind` field selects exactly one active IM transport: `telegram`, `feishu`, or `slack`. Its matching `[channel.telegram]`, `[channel.feishu]`, or `[channel.slack]` table must exist. Any channel may start with an empty owner list so its one-time claim flow can initialize the allowlist. Inactive nested channel tables may remain in the file, but Agentix does not validate their owner lists, read their credentials, or start their adapters.
+Copy `config/agentix.example.toml` to `$HOME/.config/agentix/config.toml` and enable one or more named backend tables: `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, `[agent.opencode]`. The table name selects the backend, so omit its `kind` field. This is the default path when `--config` is omitted. The required `[channel].kind` field selects exactly one active IM transport: `telegram`, `feishu`, or `slack`. Its matching `[channel.telegram]`, `[channel.feishu]`, or `[channel.slack]` table must exist. Any channel may start with an empty owner list so its one-time claim flow can initialize the allowlist. Inactive nested channel tables may remain in the file, but Agentix does not validate their owner lists, read their credentials, or start their adapters.
 
 Store the actual credentials in TOML: `channel.telegram.token` for Telegram, or `channel.feishu.app_id` and `channel.feishu.app_secret` for Feishu; `channel.slack.bot_token` and `channel.slack.app_token` for Slack. The selected channel's credentials must be present and nonblank. Agentix reads them directly from the file, so Homebrew services need no credential environment variables. Restrict the file to your user (`chmod 600 ~/.config/agentix/config.toml` on macOS/Linux).
 
@@ -10,7 +10,7 @@ Filesystem paths other than the absolute `slack_cli_path` override accept `~` or
 
 Set `multiplexer.kind` to `auto` (default), `rmux`, or `tmux`. At service startup, `auto` probes the native rmux protocol first, then the tmux command interface. Explicit `rmux` requires a successful native probe; explicit `tmux` accepts a successful tmux-compatible response, including rmux. Probes are read-only and never start a daemon. If no applicable probe succeeds, terminal management is disabled and neither terminal command is registered. Start the desired server before Agentix; restart Agentix to detect a newly available server. `multiplexer.working_dir` has been removed and is rejected; remove it from existing configuration files. Directory inference falls back to the current user’s HOME and never to the configuration directory. The selected menu is `/rmux` or `/tmux`. Changing `kind` requires a service restart. Per-agent `rmux_directory` and `multiplexer_directory` have been removed and are rejected.
 
-The `/rmux` and `/tmux` menus create an empty shell pane for `+ Session`, `+ Window`, and either split action, then show the configured agents (Codex, Claude Code, Pi, or Oh My Pi). Select an agent to start it in that exact pane and attach the IM conversation. Until a selection is made, the pane remains an ordinary shell. Existing idle panes expose `Run agent` with the same selection step, even when the conversation is already attached to a different agent.
+The `/rmux` and `/tmux` menus create an empty shell pane for `+ Session`, `+ Window`, and either split action, then show the configured agents (Codex, Claude Code, Pi, Oh My Pi, or OpenCode). Select an agent to start it in that exact pane and attach the IM conversation. Until a selection is made, the pane remains an ordinary shell. Existing idle panes expose `Run agent` with the same selection step, even when the conversation is already attached to a different agent.
 
 On macOS and Linux, agents launched from the `/rmux` or `/tmux` menu return to an interactive `$SHELL` (or `/bin/sh` when unset) after exiting, including unsuccessful exits. The pane remains usable in the configured working directory. Exiting that shell with Ctrl-D or `exit` closes the pane normally. This applies to new sessions, windows, splits, and reused panes; already dead panes are not revived by this change.
 
@@ -89,7 +89,7 @@ agentix reload --endpoint tcp://127.0.0.1:46783
 
 The command sends a `{"method":"reload"}` request to the local control endpoint. The server reads its own original configuration path; `--config` on the client only selects the endpoint. Explicit `--endpoint` skips loading the client's configuration. A successful command prints JSON containing `reloaded: true` and the server's configuration path. Invalid configuration, setup failures, and unsupported changes return an error and a nonzero exit status.
 
-Reload supports the selected IM channel and credentials, owner lists, Slack command names and CLI path, output settings, background-turn notifications, task-board settings (including rereading the referenced taskix configuration), and Pi/OMP/Claude backend additions, changes, and removals. Existing unchanged agent connections and the native bridge listener are retained. CLI proxy authentication options supplied to `serve` keep their precedence after every reload.
+Reload supports the selected IM channel and credentials, owner lists, Slack command names and CLI path, output settings, background-turn notifications, task-board settings (including rereading the referenced taskix configuration), and Pi/OMP/Claude/OpenCode backend additions, changes, and removals. Existing unchanged agent connections and the native bridge listener are retained. CLI proxy authentication options supplied to `serve` keep their precedence after every reload.
 
 Changes to `server.endpoint`, `storage.path`, or any logging setting require restarting the service. Changing or removing an already configured Codex backend also requires a restart because its proxy owns a live listener. These changes reject the entire reload; they are never silently ignored. Adding Codex to a service that does not yet configure it is supported.
 
@@ -272,7 +272,7 @@ Tracing timestamps use RFC 3339 in the computer's local time zone and include it
 
 - Rust 1.95 or newer is required by the pinned Feishu SDK.
 - The Codex backend requires the official standalone Codex CLI 0.153.0 or newer. Homebrew installations do not include the managed app-server layout required by Agentix.
-- One service process selects one IM channel and one or more distinct backends using `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, and `[agent.claude]`. Run separate config/state instances for different channels.
+- One service process selects one IM channel and one or more distinct backends using `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, and `[agent.opencode]`. Run separate config/state instances for different channels.
 - Telegram converts standard Markdown in quoted agent replies to MarkdownV2 for sends and streamed edits, preserving paragraph and list boundaries inside the quote. Automatic link previews are disabled to keep structured bot responses free of unrelated webpage cards. Rendered output is conservatively bounded to 4,096 UTF-8 bytes.
 - Feishu card body output is bounded before transport.
 - Pi/OMP/Claude session listing queries live registered bridges using metadata-only RPCs. It does not discover offline JSONL files or spawn resumed RPC agents. Native bridging supports Unix control endpoints on macOS/Linux and loopback TCP endpoints on all platforms; configure the service and host with the same endpoint.
@@ -280,3 +280,14 @@ Tracing timestamps use RFC 3339 in the computer's local time zone and include it
 - Claude Code IM support uses the [plugin with terminal input](https://github.com/tenfyzhong/agentix/wiki/Claude-Code) with the existing Agentix bridge protocol. Native stop, steering, model controls, and approval relay are not advertised; terminal permissions remain local.
 
 For the development workflow, test architecture, CI, and release process, see [Contributing to Agentix](https://github.com/tenfyzhong/agentix/blob/main/CONTRIBUTING.md).
+
+## OpenCode
+
+OpenCode 1.19.3+ uses `[agent.opencode]` with `command = "opencode"` and
+`state_dir = "~/.local/share/agentix/opencode"` by default. Install its TUI and
+server entrypoints with `make plugin HOSTS=opencode`. Export
+`AGENTIX_OPENCODE_STATE_DIR` in existing terminals when using a custom state
+root, and `AGENTIX_CONTROL_ENDPOINT` when changing the service endpoint.
+IM terminal launches receive both settings automatically. The state root is
+Agentix's delivery sidecar, not OpenCode's database. See [OpenCode](https://github.com/tenfyzhong/agentix/wiki/OpenCode)
+for installation, capabilities and recovery.

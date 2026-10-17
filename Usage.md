@@ -24,7 +24,7 @@ These commands are available according to the conversation's current attachment 
 - `/last` — resend the attached session’s latest turn as a new card, preserving reasoning, tool calls, and live controls
 - `/history`, `/history older`, `/history newer` — browse turns with separate user and agent sections
 - `/queue` — inspect a supported follow-up queue, or unresolved delivery receipts for Claude
-- `/stop` — interrupt the current turn when supported (Codex, Pi, OMP)
+- `/stop` — interrupt the current turn when supported (Codex, Pi, OMP, OpenCode)
 - `/detach` — remove the current binding without stopping the coding-agent session
 - `/cancel` — leave a pending free-text input flow
 - any other text — start a turn; while a queue-capable agent is active, add a follow-up turn to its Agentix queue; use `/steer <text>` when steering is supported
@@ -79,7 +79,11 @@ The following commands are available only while a Codex session is attached:
 
 Pi and OMP expose `/model`, `/reasoning`, `/compact`, `/rename`, `/status`, `/skills`, `/diff`, and `/exit` according to the live host's capabilities. Model lists come from the host; reasoning changes report the level the host actually applies. They do not expose clear, fork, plan, goal, review, Fast mode, or MCP management. Third-party extension dialogs and approvals stay in the original terminal.
 
-See the [bridge installation and capabilities](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP) for supported host versions, multiple-backend configuration, and diagnostics. Session IDs include their backend (`pi:<id>`, `omp:<id>`, `claude:<id>`, `codex:<id>`); bare IDs must resolve uniquely. Existing unqualified bindings require one startup with their original single-backend configuration before enabling multiple backends.
+See the [bridge installation and capabilities](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP) for supported host versions, multiple-backend configuration, and diagnostics. Session IDs include their backend (`pi:<id>`, `omp:<id>`, `claude:<id>`, `opencode:<id>`, `codex:<id>`); bare IDs must resolve uniquely. Existing unqualified bindings require one startup with their original single-backend configuration before enabling multiple backends.
+
+### OpenCode controls
+
+OpenCode 1.19.3+ supports streamed prompts, history, stop, remote queues, new sessions, status, rename, model, compact, diff and skills. Native permissions preserve once/always/reject scope. Questions preserve multiple selection and custom-answer restrictions. See [OpenCode](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for setup, model behavior and uncertain-delivery recovery.
 
 ### Claude Code controls
 

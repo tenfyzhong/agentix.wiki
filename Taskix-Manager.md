@@ -1,6 +1,6 @@
 # Taskix Manager
 
-One plugin package connects Codex, Claude Code, Pi, and Oh My Pi (OMP) to the independent `taskix` task board. Lifecycle configuration is bundled; do not copy it into each project's settings.
+One plugin package connects Codex, Claude Code, Pi, Oh My Pi (OMP), and OpenCode to the independent `taskix` task board. Lifecycle configuration is bundled; do not copy it into each project's settings.
 
 Hosts stage visible user prompts and agent replies in SQLite session drafts before a Job exists. Codex/Claude stage the current transcript turn at the first tool call and refresh it on Stop, interruption, and session end; Pi/OMP stage the prompt before execution and replies at `agent_end`. Agentix also stages native user items and completed turns. Stable turn/message IDs prevent duplicate capture across retries and cooperating entrypoints. Tool calls/results, reasoning, and injected host context are excluded by the standalone plugin. Transcript reads remain bounded to the current turn, using backward 64 KiB chunks.
 
@@ -179,7 +179,7 @@ cannot be recovered from the old database.
 
 The seven runtime kinds are `routing`, `discussion`, `recovery`, `outcome`,
 `review_policy`, `completion` and `memory_triage`. Issue association is an
-`issue` question inside `routing`, not an additional Jev request. All four host
+`issue` question inside `routing`, not an additional Jev request. All host
 integrations use the shared collectors; memory triage writes the same database
 protocol from the memory service.
 
@@ -223,6 +223,12 @@ and deferred samples before changing thresholds.
 Writing uses one transaction per assessment in a dedicated worker and closes the connection afterward. The worker receives only sanitized metrics, with an empty environment; no API key or prompt is transferred. SQLite lock waits use a 25 ms busy timeout. The parent waits at most 250 ms for worker startup and persistence, then requests termination and continues without awaiting OS cleanup. This bounds parent waiting under normal event-loop scheduling, not physical disk completion. Failures skip the sample with a generic stderr notice and never alter routing. The report labels `duration_ms` as `PREP_MS`: preparation and Jev time, excluding statistics writing and native subagent work. Reports describe successfully stored
 samples, so dropped writes can bias them. No automatic retention/deletion is
 performed; disable collection when finished. The query tool adds no model calls.
+
+## OpenCode
+
+OpenCode 1.19.3+ loads the Taskix server plugin separately from the Agentix TUI bridge. Install both with `make plugin HOSTS=opencode`, or use `make plugin SOURCE=local HOSTS=opencode` for the current checkout. OpenCode is not included in the default four-host selection. Restart the host after updating. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths and removal.
+
+The plugin exposes the structured `taskix` tool, adds the bundled workflow skill to native discovery, routes native prompts before execution, and maintains independent lease state for each native session. It uses the native user message ID as the discussion turn ID, matching Agentix Bridge to avoid duplicate turns when both are installed. Optional Jev settings and guarded Task/Job commands remain shared with the other hosts.
 
 ## Prerequisites and activation
 

@@ -40,7 +40,7 @@ Copy-Item .\agentix\agentix.example.toml "$HOME\.config\agentix\config.toml"
 
 Edit `~/.config/agentix/config.toml`:
 
-1. Enable one or more of `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, and `[agent.claude]`; each table selects its backend without a `kind` field. For Pi/OMP, install the [live-session bridge](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP) in the original terminal. For Claude Code, install the [bridge plugin](https://github.com/tenfyzhong/agentix/wiki/Claude-Code); the default non-Channel mode requires installing rmux or tmux and starting Claude inside it.
+1. Enable one or more of `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, and `[agent.opencode]`; each table selects its backend without a `kind` field. For Pi/OMP, install the [live-session bridge](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP) in the original terminal. For Claude Code, install the [bridge plugin](https://github.com/tenfyzhong/agentix/wiki/Claude-Code); the default non-Channel mode requires installing rmux or tmux and starting Claude inside it.
 2. Select `telegram`, `feishu`, or `slack` in `[channel].kind`.
 3. Fill in the Telegram bot `token`, the Feishu `app_id` and `app_secret`, or Slack `bot_token` and `app_token`, in the matching channel table.
 4. Leave the selected channel's owner list empty for first-time claiming.
@@ -83,6 +83,10 @@ omp plugin install agentix-bridge@agentix
 ```
 
 Configure `[agent.pi]` or `[agent.omp]`, start `agentix serve`, and keep the original terminal session running. The extension connects to `~/.local/share/agentix/control.sock`; select it with `/sessions pi` or `/sessions omp`. `/detach` leaves the terminal running. See [bridge setup](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP) for multiple backends and custom endpoints. Live bridging supports Unix sockets on macOS/Linux and loopback TCP endpoints, including Windows.
+
+## OpenCode
+
+Install OpenCode 1.19.3+ and run `make plugin HOSTS=opencode` from an Agentix checkout. Enable `[agent.opencode]`, start Agentix and OpenCode, and select `/sessions opencode`. The installer configures both the TUI bridge and Taskix server plugin. See [OpenCode setup](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for local installs, custom endpoints and state directories.
 
 ## Claude Code
 
