@@ -54,7 +54,20 @@ An update stages the package before replacing the previous installation.
 Reported publication failures during install, update or removal roll back package
 and configuration changes, preserving original symlinks and existing file modes.
 This does not guarantee recovery from a process/host crash or concurrent installers.
-Restart OpenCode after installing or updating. To remove these integrations:
+OpenCode's default TUI connects to a background server that survives closing the
+terminal. After repairing a server-plugin load failure, finish active turns and
+restart that server, then reopen the TUI:
+
+```sh
+opencode service restart
+```
+
+For `opencode --standalone`, restart that terminal process instead. Reopening only
+the default TUI can retain the old server's failed plugin state. The installer
+does not restart running sessions. Use `opencode plugin list` to inspect loaded
+plugin IDs; the server API's `/api/plugin` response reports each plugin's state.
+
+To remove these integrations:
 
 ```sh
 make remove-plugin HOSTS=opencode
