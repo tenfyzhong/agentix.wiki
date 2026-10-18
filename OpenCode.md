@@ -32,9 +32,9 @@ Use these Make targets to configure both native entrypoints. Installing the
 repository package alone does not perform that setup. The plugins use native 2.x
 setup/cleanup objects and plain JSON Schema without Zod or an npm dependency repair.
 
-OpenCode is an explicit selection: bare `make plugin` still targets Codex, Pi, OMP
-and Claude Code. The installer stages dependency-free package directories under
-`.agentix-plugin` inside the OpenCode configuration directory.
+Bare `make plugin` targets all five hosts: Codex, Pi, OMP, Claude Code, and OpenCode.
+Use `HOSTS=opencode` to select only OpenCode. The installer stages dependency-free
+package directories under `.agentix-plugin` inside the OpenCode configuration directory.
 
 The configuration directory is `OPENCODE_CONFIG_DIR`, or
 `$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. The installer adds
