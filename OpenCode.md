@@ -4,7 +4,7 @@ Agentix connects to the original OpenCode TUI using its plugin API. OpenCode 2.0
 
 ## Availability
 
-OpenCode support is available on `main`. Build/install matching Agentix and Taskix versions containing OpenCode support. Use the installer checkout that includes native GitHub installation; older installer revisions copy even `SOURCE=main` packages into a local directory.
+OpenCode support is available on `main`. Build/install matching Agentix and Taskix versions containing OpenCode support. Use an installer checkout containing the current-branch remote installation target.
 
 ## Install the plugins
 
@@ -16,40 +16,35 @@ remain on 1.x; the 2.x npm package is `@opencode/cli`. If the legacy Homebrew
 formula owns the `opencode` link, run `brew unlink opencode` before installing
 `opencode-v2`. Keep existing configuration/authentication files.
 
-To test plugins from your current checkout, run:
+Install from the remote GitHub branch matching your current checkout:
 
 ```sh
-make plugin SOURCE=local HOSTS=opencode
+make plugin HOSTS=opencode
 ```
 
-To install remote plugins, run from an Agentix checkout with Git available:
-
-```sh
-make plugin SOURCE=main HOSTS=opencode
-```
+Push the branch to `tenfyzhong/agentix` first. Unpushed working-tree changes are not
+installed. Detached HEAD and the removed `SOURCE` option fail before cleanup.
 
 The Make target configures both native entrypoints. The plugins use native 2.x
 setup/cleanup objects and plain JSON Schema without Zod or an npm dependency repair.
 Bare `make plugin` targets all five hosts: Codex, Pi, OMP, Claude Code, and OpenCode.
 Use `HOSTS=opencode` to select only OpenCode.
 
-`SOURCE=main` installs these native GitHub package references through
-`opencode plugin add`, using temporary configuration before publishing both entries:
+The target installs these native GitHub package references through
+`opencode plugin add`, using temporary configuration before publishing both entries (`BRANCH` is the current Git branch):
 
-- Taskix server: `github:tenfyzhong/agentix#main::path:plugins/taskix-manager`
-- Bridge TUI: `github:tenfyzhong/agentix#main::path:plugins/agentix-bridge`
+- Taskix server: `github:tenfyzhong/agentix#BRANCH::path:plugins/taskix-manager`
+- Bridge TUI: `github:tenfyzhong/agentix#BRANCH::path:plugins/agentix-bridge`
 
 The configuration keeps the GitHub references; OpenCode downloads and manages the
 local package cache. Run `opencode plugin update` for remote updates. A failed
 package installation leaves the previous configuration and local installation intact.
 Downloaded cache entries remain managed by OpenCode after failure or removal.
 
-`SOURCE=local` copies package directories under `.agentix-plugin` inside the
-OpenCode configuration directory and registers `file://` references. It loads both
-staged plugin entrypoints and their imports before publishing them, without
-activating the plugins. Incomplete sources fail before replacing the installation.
-Switching modes removes previous installer-owned references; successful remote
-installation also removes the old `.agentix-plugin` copy.
+Installation replaces previous installer-owned references from any branch and
+removes legacy `.agentix-plugin` local copies after both remote packages install.
+`make remove-plugin HOSTS=opencode` removes these remote and legacy registrations,
+even from a different branch or detached HEAD, while preserving unrelated plugins.
 
 The configuration directory is `OPENCODE_CONFIG_DIR`, or
 `$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. The installer adds

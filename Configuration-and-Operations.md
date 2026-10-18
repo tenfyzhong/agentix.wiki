@@ -285,7 +285,7 @@ For the development workflow, test architecture, CI, and release process, see [C
 
 OpenCode 2.0.32+ uses `[agent.opencode]` with `command = "opencode"` and
 `state_dir = "~/.local/share/agentix/opencode"` by default. Install its TUI and
-server entrypoints from the feature checkout with `make plugin SOURCE=local HOSTS=opencode`
+server entrypoints from the current remote GitHub branch with `make plugin HOSTS=opencode`
 until this unreleased support lands on `main`. Export
 `AGENTIX_OPENCODE_STATE_DIR` in existing terminals when using a custom state
 root, and `AGENTIX_CONTROL_ENDPOINT` when changing the service endpoint.
