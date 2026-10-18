@@ -36,6 +36,12 @@ Bare `make plugin` targets all five hosts: Codex, Pi, OMP, Claude Code, and Open
 Use `HOSTS=opencode` to select only OpenCode. The installer stages dependency-free
 package directories under `.agentix-plugin` inside the OpenCode configuration directory.
 
+The installer loads both staged plugin entrypoints and their imports before
+publishing them, without activating the plugins. An incomplete or incompatible
+source fails before replacing your installed package or configuration. Until the
+remote main branch contains OpenCode support, use `SOURCE=local` from the feature
+checkout; the default `SOURCE=main` fetches the remote branch.
+
 The configuration directory is `OPENCODE_CONFIG_DIR`, or
 `$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. The installer adds
 the Bridge package to `cli.json`/`cli.jsonc` and Taskix Manager to
