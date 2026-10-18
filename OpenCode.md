@@ -4,7 +4,7 @@ Agentix connects to the original OpenCode TUI using its plugin API. OpenCode 2.0
 
 ## Availability
 
-OpenCode support is unreleased and currently available from the feature checkout. Build/install Agentix and Taskix from that checkout and use `SOURCE=local` below. `SOURCE=main` becomes usable after this support lands on `main`; published release binaries do not yet include it.
+OpenCode support is available on `main`. Build/install matching Agentix and Taskix versions containing OpenCode support. Use the installer checkout that includes native GitHub installation; older installer revisions copy even `SOURCE=main` packages into a local directory.
 
 ## Install the plugins
 
@@ -16,41 +16,50 @@ remain on 1.x; the 2.x npm package is `@opencode/cli`. If the legacy Homebrew
 formula owns the `opencode` link, run `brew unlink opencode` before installing
 `opencode-v2`. Keep existing configuration/authentication files.
 
-From the feature checkout, run:
+To test plugins from your current checkout, run:
 
 ```sh
 make plugin SOURCE=local HOSTS=opencode
 ```
 
-After the support lands on `main`, install from an Agentix checkout with Git available:
+To install remote plugins, run from an Agentix checkout with Git available:
 
 ```sh
 make plugin SOURCE=main HOSTS=opencode
 ```
 
-Use these Make targets to configure both native entrypoints. Installing the
-repository package alone does not perform that setup. The plugins use native 2.x
+The Make target configures both native entrypoints. The plugins use native 2.x
 setup/cleanup objects and plain JSON Schema without Zod or an npm dependency repair.
-
 Bare `make plugin` targets all five hosts: Codex, Pi, OMP, Claude Code, and OpenCode.
-Use `HOSTS=opencode` to select only OpenCode. The installer stages dependency-free
-package directories under `.agentix-plugin` inside the OpenCode configuration directory.
+Use `HOSTS=opencode` to select only OpenCode.
 
-The installer loads both staged plugin entrypoints and their imports before
-publishing them, without activating the plugins. An incomplete or incompatible
-source fails before replacing your installed package or configuration. Until the
-remote main branch contains OpenCode support, use `SOURCE=local` from the feature
-checkout; the default `SOURCE=main` fetches the remote branch.
+`SOURCE=main` installs these native GitHub package references through
+`opencode plugin add`, using temporary configuration before publishing both entries:
+
+- Taskix server: `github:tenfyzhong/agentix#main::path:plugins/taskix-manager`
+- Bridge TUI: `github:tenfyzhong/agentix#main::path:plugins/agentix-bridge`
+
+The configuration keeps the GitHub references; OpenCode downloads and manages the
+local package cache. Run `opencode plugin update` for remote updates. A failed
+package installation leaves the previous configuration and local installation intact.
+Downloaded cache entries remain managed by OpenCode after failure or removal.
+
+`SOURCE=local` copies package directories under `.agentix-plugin` inside the
+OpenCode configuration directory and registers `file://` references. It loads both
+staged plugin entrypoints and their imports before publishing them, without
+activating the plugins. Incomplete sources fail before replacing the installation.
+Switching modes removes previous installer-owned references; successful remote
+installation also removes the old `.agentix-plugin` copy.
 
 The configuration directory is `OPENCODE_CONFIG_DIR`, or
 `$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. The installer adds
-the Bridge package to `cli.json`/`cli.jsonc` and Taskix Manager to
-`opencode.json`/`opencode.jsonc`, using `plugins`. The Bridge package exports
-`./tui`; Taskix uses its default server export. Existing unrelated configuration,
-comments and plugin references are preserved. When both JSON and JSONC exist,
-the installer cleans stale Agentix references in both and adds the current entry
-once to JSONC. Legacy Agentix `tui.json` and singular `plugin` references are removed.
-An update stages the package before replacing the previous installation.
+the Bridge package to `cli.json` and Taskix Manager to
+`opencode.json`/`opencode.jsonc`, using `plugins`. OpenCode does not read `cli.jsonc`;
+the installer leaves it untouched. The Bridge package exports `./tui`; Taskix uses
+its default server export. Existing unrelated configuration, comments and plugin
+references are preserved. When both server JSON and JSONC exist, the installer
+cleans stale Agentix references in both and adds the current entry once to JSONC.
+Legacy Agentix `tui.json` and singular `plugin` references are removed.
 Reported publication failures during install, update or removal roll back package
 and configuration changes, preserving original symlinks and existing file modes.
 This does not guarantee recovery from a process/host crash or concurrent installers.
