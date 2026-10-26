@@ -145,7 +145,7 @@ property edits, or name collisions report an error and retain the renamed note.
 An existing duplicate old/new pair requires reconciliation before automatic
 rename import can proceed. Upgrade Taskix for this filename-rename support.
 
-Right-click the registered active Project's exact **Issues** directory and choose **New Issue** to enter a title and optional Milestone. The CLI template generates the note and the plugin opens it. Requirement, Acceptance Criteria and Notes are optional and stored only in the Obsidian document. Copied, nested and archived directories do not offer creation. Keep protected text-region markers and identity properties intact. Deleting a note does not cancel the Issue.
+Right-click the registered active Project's exact **Issues** directory and choose **New Issue** to enter a title, optional Type and optional Milestone. The CLI template generates the note and the plugin opens it. Requirement, Acceptance Criteria and Notes are optional and stored only in the Obsidian document. Copied, nested and archived directories do not offer creation. Keep protected text-region markers and identity properties intact. Deleting a note does not cancel the Issue.
 
 Right-click the registered active Project's `Milestones/` directory and choose **New Milestone**. Enter a title and an optional goal, then select **Create Milestone**. Taskix Sync uses `milestone create` and the same fixed template as CLI creation: managed identity/progress properties, an editable Goal section and an embedded Issues view. The generated file opens after publication; retries use an idempotency key and publication conflicts display a recovery notice. Copied, archived, or nested directories cannot create a Milestone through this menu.
 
@@ -827,3 +827,25 @@ acceptance invalidates pending review and advances the Issue revision. Terminal
 Issues keep their previously accepted hashes; differing saved vault content and
 the legacy backup are retained, and explicit content synchronization requires
 reopening the Issue. Public mutations cannot override the internal content hashes.
+
+### Issue types (schema 26, unreleased)
+
+After upgrading Agentix, Taskix and the Obsidian Taskix Sync plugin together,
+Issues support one optional type: `feature`, `bug`, `enhancement`,
+`documentation`, `question`, or `task`. Existing Issues stay unclassified.
+Choose **Type** in the New Issue dialog, or use
+`taskix issue create --project PROJECT --title "Login fails" --type bug`.
+Use `taskix issue update ID --type enhancement` to change it and
+`taskix issue update ID --clear-type` to clear it. Reopen terminal Issues before
+changing their type.
+
+In IM, `/issue new --type bug Login fails` sets the type when creating the Issue.
+The remaining first line supplies the title and the remaining full description
+supplies the requirement. `/issue new <description>` still works without a type.
+Issue details display the label and offer **Type** to select another label or
+**None**. Owner, conversation and revision checks protect these controls.
+
+The `issue_type` note property exposes the label in Obsidian. New Issue Base
+layouts include it; existing customized layouts remain intact and can add the
+property manually. Schema 26 prevents older connected clients from dropping a
+saved type. Upgrade the CLI, Agentix service and desktop plugin together.

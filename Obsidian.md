@@ -153,7 +153,7 @@ Commands requiring a reason receive `Status changed in Obsidian: OLD -> NEW`. Al
 
 ### Issue templates, text and status edits
 
-Right-click the registered active Project's exact `Issues/` directory and choose **New Issue**. Enter a title and optional Milestone; Taskix creates the fixed Requirement / Acceptance Criteria / Notes / Related Jobs template and opens its note. Use the same `taskix issue create` command from the CLI. Copied, archived and nested directories are excluded. Keep each editable region's generated start/end markers intact. Saved body edits are imported with a bounded debounce; malformed/duplicated markers pause import and report an error. Deleting a document does not cancel its Issue.
+Right-click the registered active Project's exact `Issues/` directory and choose **New Issue**. Enter a title, optional Type and optional Milestone; Taskix creates the fixed Requirement / Acceptance Criteria / Notes / Related Jobs template and opens its note. Use the same `taskix issue create` command from the CLI. Copied, archived and nested directories are excluded. Keep each editable region's generated start/end markers intact. Saved body edits are imported with a bounded debounce; malformed/duplicated markers pause import and report an error. Deleting a document does not cancel its Issue.
 
 The shared `Issue.base` provides Issue board, By Milestone and Pending review views. Each Issue embeds **Related Jobs**, filtered by `issue_id == this.id` in the embedding note, including archived Job history. Each Milestone embeds **Milestone Issues**, filtered by its ID. No separate Issue Jobs Base is generated. The Project Board embeds Issue and Milestone views above the existing Job/Task boards.
 
@@ -217,3 +217,8 @@ plugin reports the failure and leaves the file intact for retry on the next save
 open or connection refresh. Changes racing with a lookup are checked again.
 This requires the matching CLI and Taskix Sync plugin. Tests mock Obsidian's event
 and file APIs; live desktop behavior still needs acceptance after installation.
+
+Issue type selection is available in the unreleased schema 26 version. The
+**Type** dropdown offers `feature`, `bug`, `enhancement`, `documentation`,
+`question`, `task` and **None**. Upgrade Taskix, Agentix and Taskix Sync together;
+existing Issues remain unclassified. See [Issue types](Taskix#issue-types-schema-26-unreleased).

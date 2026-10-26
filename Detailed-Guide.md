@@ -326,3 +326,9 @@ Install the [Agentix bridge](https://github.com/tenfyzhong/agentix/wiki/Pi-and-O
 
 
 Issue management is available with `/issues [STATUS] [--milestone ID]`, `/issue ID`, `/issue new <description>` and `/milestones`, including without a writable attachment. Details offer edits, review and execution. Start/Continue/New round chooses a writable same-Project session through the existing session/new-session/workspace flows. Pending replies and controls are owner/epoch/revision scoped; `/cancel` clears them. A Job ending does not complete its Issue. See [Issue workflow](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-issues-and-milestones).
+
+In the unreleased schema 26 version, `/issue new --type bug Login fails` creates
+an Issue with a type label. Details offer **Type** to choose `feature`, `bug`,
+`enhancement`, `documentation`, `question`, `task`, or **None**. The existing
+untyped creation command remains valid. Upgrade Agentix and Taskix together;
+see [Issue types](Taskix#issue-types-schema-26-unreleased).
