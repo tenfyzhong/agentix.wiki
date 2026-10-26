@@ -292,3 +292,7 @@ root, and `AGENTIX_CONTROL_ENDPOINT` when changing the service endpoint.
 IM terminal launches receive both settings automatically. The state root is
 Agentix's delivery sidecar, not OpenCode's database. See [OpenCode](https://github.com/tenfyzhong/agentix/wiki/OpenCode)
 for installation, capabilities and recovery.
+
+## Application monitoring
+
+See [Application metrics](Application-Metrics) for opt-in application-only Prometheus endpoints, the existing-Alloy Grafana Cloud integration, seven dashboards and alert rules. This feature is unreleased; it exports no host or collector metrics.

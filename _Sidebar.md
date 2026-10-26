@@ -28,3 +28,5 @@
 
 - [Contributing](https://github.com/tenfyzhong/agentix/blob/main/CONTRIBUTING.md)
 - [Technical documentation](https://github.com/tenfyzhong/agentix/tree/main/docs)
+
+- [Application metrics](Application-Metrics)
