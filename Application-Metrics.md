@@ -190,10 +190,11 @@ are retained. HTTP serving reads in-memory metrics only, with four connections,
 five-second deadlines and bounded request buffers. The endpoint has no database
 or network-provider calls.
 
-Process resources are sampled every 15 seconds using only the current PID,
-without per-thread or all-process enumeration. Native reads run on a blocking
-worker, not in request handlers; scraping reads the cached snapshot. Dropping the
-exporter stops the sampler. Disabled metrics creates no process sampler or native
+Process resources are sampled every 15 seconds and limited to the current
+process. On macOS, direct process-info and CPU-clock calls avoid PID enumeration;
+other platforms use a current-PID filter with per-thread refresh disabled. Native
+reads run on a blocking worker, not in request handlers; scraping reads the cached
+snapshot. Dropping the exporter stops the sampler. Disabled metrics creates no process sampler or native
 resource reads. CPU panels use cumulative CPU time rates; 100% means one core,
 and multithreaded usage can exceed 100%. Agent child processes are excluded.
 Process sampling failures omit data rather than synthesizing zero; cached samples
