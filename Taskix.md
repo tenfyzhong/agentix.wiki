@@ -127,6 +127,15 @@ Each Issue has a fixed Markdown template in `Projects/<project>/Issues/`: Requir
 
 Pending publication retries (`taskix sync --pending`) check registered Issue and Milestone notes before writing; conflicting authored edits remain untouched and the publication stays queued. Resolve the conflict against the committed content before retrying. Revision-guarded content updates never silently rebase over synchronized edits; reread the current revision and content before retrying. Status transitions use metadata revision guards and related Job checks without validating the prose.
 
+To rename an Issue in Obsidian, edit its **title** property. After five idle
+seconds, Taskix Sync writes the title and readable name to the database and
+updates the note's leading `#` heading. The numbered filename and related links
+follow the normal name normalization and collision rules. Requirement, Acceptance
+Criteria, Notes, and headings inside those sections are preserved. Empty,
+non-text, multiline, and stale title edits report an error and keep the saved
+note for correction. Update Taskix and reload the Taskix Sync plugin to enable
+this behavior; `taskix obsidian sync ISSUE_ID` also imports the edit explicitly.
+
 Right-click the registered active Project's exact **Issues** directory and choose **New Issue** to enter a title and optional Milestone. The CLI template generates the note and the plugin opens it. Requirement, Acceptance Criteria and Notes are optional and stored only in the Obsidian document. Copied, nested and archived directories do not offer creation. Keep protected text-region markers and identity properties intact. Deleting a note does not cancel the Issue.
 
 Right-click the registered active Project's `Milestones/` directory and choose **New Milestone**. Enter a title and an optional goal, then select **Create Milestone**. Taskix Sync uses `milestone create` and the same fixed template as CLI creation: managed identity/progress properties, an editable Goal section and an embedded Issues view. The generated file opens after publication; retries use an idempotency key and publication conflicts display a recovery notice. Copied, archived, or nested directories cannot create a Milestone through this menu.
