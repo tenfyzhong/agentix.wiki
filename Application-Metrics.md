@@ -93,7 +93,7 @@ automatically deleted from Grafana Cloud.
 | Workflow | Task/Job/Issue states, age, transitions, expired leases and projection backlog |
 | Memory | API/retrieval/work/provider latency and outcomes, queues, retries, projection, embedding and lifecycle |
 | Observed token usage | Separately sourced Codex and Memory input/output/cached usage |
-| Jev decisions | Decisions, adoption, mean latency/confidence, fallbacks and human-reviewed accuracy |
+| Jev decisions | Decisions, adoption, mean/P95/P99 latency, mean confidence, fallbacks and human-reviewed accuracy |
 
 [alerts.yaml](https://github.com/tenfyzhong/agentix/tree/main/monitoring/alerts.yaml) contains 14 Prometheus-compatible alerts.
 Import these as data source-managed rules into Grafana Cloud Metrics using its
@@ -150,7 +150,7 @@ reported as zero.
 | `taskix_memory_embedding_failures` | gauge | Persisted embedding failure records |
 | `taskix_memories` | gauge: `state` | Stored memory lifecycle state |
 | `taskix_jev_decisions_total` | counter: `kind,outcome` | Persisted accepted/fallback decisions since baseline |
-| `taskix_jev_duration_seconds_{sum,count}` | summary: `kind` | Persisted duration sum/count; mean only, no invented quantiles |
+| `taskix_jev_duration_seconds` | histogram: `kind,le` | Persisted request durations observed after the baseline; sum/count retain the mean and buckets support P95/P99 |
 | `taskix_jev_request_confidence_{sum,count}` | summary: `kind` | Available average answer confidence per request |
 | `taskix_jev_fallbacks_total` | counter: `kind,reason` | Finite fallback reason categories; unknown values map to other |
 | `taskix_jev_reviewed` | gauge: `kind,result` | Current reviewed records, including late reviews of historical requests |
@@ -234,3 +234,24 @@ the corresponding Cloud rules. Keep existing OTLP configuration intact.
 
 References: [Alloy scrape](https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.scrape/),
 [Cloud rule import](https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-infrastructure/kubernetes-monitoring/configuration/config-other-methods/helm-operator-migration/import_rules/).
+
+
+### Tail latency panels
+
+Every P95 panel has a matching P99 panel, including message operations, agent
+operations, first output, Memory operations, and Jev decisions. The dashboard has
+78 charts in eight rows. Existing token sources are unchanged.
+
+Jev duration buckets are 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10,
+20, 30, 60, 120, 300, 600, 1800, 3600, and +Inf seconds. The collector folds
+durations from its existing incremental query into fixed in-memory counters.
+There are no additional database queries or schema changes. Invalid negative or
+non-finite durations are excluded. Restart and database replacement rebaseline
+without replaying old requests.
+
+Deploy the updated Taskix binary and Alloy allowlist before using Jev quantiles,
+then import the updated dashboard JSON. The existing duration sum/count series
+remain available; their exposition family now has histogram type. New buckets
+start with the new collector baseline, not historical data. Tail quantiles are
+bucket-based estimates, become unstable with sparse traffic, and cannot resolve
+values above the highest finite boundary. Read them alongside decision volume.
