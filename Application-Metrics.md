@@ -1,14 +1,15 @@
 # Application metrics
 
-> Unreleased: this describes the application-metrics implementation. Use a build containing this feature before enabling these settings.
+> Unreleased: use a build containing this feature before enabling these settings.
 
 Agentix and Taskix expose opt-in OpenMetrics endpoints for an existing Grafana
 Alloy installation to forward to Grafana Cloud Metrics. A local Prometheus server
 is not needed in production. The applications never contact Grafana Cloud and do
 not hold its credentials.
 
-This integration exports application behavior only. It does not register host,
-process-resource, runtime, exporter or collector metrics. The supplied Alloy
+This integration exports application behavior and resources of the Agentix/Taskix
+service process itself. It does not register host, other-process, child-agent,
+runtime, exporter or collector metrics. The supplied Alloy
 branch uses an exact metric-name allowlist **after scraping**, which also drops
 Alloy-generated `up` and `scrape_*` samples. Keep the existing OTLP usage pipeline
 unchanged. Other pre-existing Alloy pipelines are outside this branch's filter.
@@ -46,8 +47,9 @@ curl --fail http://127.0.0.1:9464/metrics
 curl --fail http://127.0.0.1:9465/metrics
 ```
 
-There are no CPU, RSS, hostname, file path, Project, session, task, message, model
-name, prompt, response or error-text labels. Labels are finite enums, except the
+Process CPU time, RSS, virtual memory, start time and uptime are included. There
+are no PID, hostname, file path, Project, session, task, message, model name,
+prompt, response or error-text labels. Labels are finite enums, except the
 application build version and the explicitly configured application instance
 alias. Use one stable alias per installation, not a generated identifier.
 
@@ -74,15 +76,18 @@ Do not put self-monitoring into this application's remote-write branch.
 
 ## Import dashboards and alerts
 
-Import the seven JSON files in [monitoring/dashboards](https://github.com/tenfyzhong/agentix/tree/main/monitoring/dashboards)
+Import the single [agentix-applications.json](https://github.com/tenfyzhong/agentix/tree/main/monitoring/dashboards/agentix-applications.json)
 using Grafana's **Dashboards → New → Import** and select your Grafana Cloud Metrics
-Prometheus data source. Each dashboard has a data source and application instance
-selector, one-minute refresh, cross-dashboard links, units and metric semantics.
-Missing data is displayed as missing, not substituted with zero.
+Prometheus data source. This dashboard has eight expandable rows, a shared data
+source and application instance selector, one-minute refresh, units and metric
+semantics. Missing data stays missing rather than being substituted with zero.
+The previous seven JSON files are retired; existing imported dashboards are not
+automatically deleted from Grafana Cloud.
 
-| Dashboard | Coverage |
+| Row | Coverage |
 | --- | --- |
 | Application overview | Builds, throughput, errors, queues and workflow state |
+| Process resources | Per-service CPU, RSS, virtual memory, start time and uptime |
 | Messages | Inbound traffic, sends, updates, latency, retries and rejections |
 | Agents and dispatch | Live connections, backend RPC, turns, first output, in-flight work, queue capacity/age and lost events |
 | Workflow | Task/Job/Issue states, age, transitions, expired leases and projection backlog |
@@ -116,6 +121,11 @@ reported as zero.
 
 | Family | Type / labels | Meaning |
 | --- | --- | --- |
+| `<service>_process_cpu_seconds_total` | counter | Cumulative process user/system CPU time; rate of 1 means one fully occupied core |
+| `<service>_process_resident_memory_bytes` | gauge | Process resident memory (RSS) in bytes |
+| `<service>_process_virtual_memory_bytes` | gauge | Process virtual address space in bytes, not physical RAM usage |
+| `<service>_process_start_time_seconds` | gauge | Actual process start time as Unix seconds, not metrics enablement time |
+| `<service>_process_uptime_seconds` | gauge | Elapsed process lifetime in seconds |
 | `<service>_build_info` | info: `version` | Application build presence |
 | `agentix_backend_connections` | gauge: `backend` | Live transport connections, including concurrent bridge peers |
 | `<service>_operations_total` | counter: `component,operation,outcome` | Completed operations; success/error/cancelled/timeout categories |
@@ -180,6 +190,16 @@ are retained. HTTP serving reads in-memory metrics only, with four connections,
 five-second deadlines and bounded request buffers. The endpoint has no database
 or network-provider calls.
 
+Process resources are sampled every 15 seconds using only the current PID,
+without per-thread or all-process enumeration. Native reads run on a blocking
+worker, not in request handlers; scraping reads the cached snapshot. Dropping the
+exporter stops the sampler. Disabled metrics creates no process sampler or native
+resource reads. CPU panels use cumulative CPU time rates; 100% means one core,
+and multithreaded usage can exceed 100%. Agent child processes are excluded.
+Process sampling failures omit data rather than synthesizing zero; cached samples
+expire after two minutes. The dashboard shows process start time as a timestamp
+and uptime as elapsed seconds.
+
 One Taskix background worker reads the three databases sequentially every 60
 seconds, using read-only connections and consistent read transactions. It never
 creates missing databases or migrates schemas. Each source has a 25 ms busy wait,
@@ -198,7 +218,7 @@ Reproducible checks and measurements are in
 [monitoring/README.md](https://github.com/tenfyzhong/agentix/tree/main/monitoring/README.md). Target overhead is at most 3%
 throughput loss and 5% p95 increase on representative workloads. Report measured
 results and scope; local fixtures do not establish live provider, IM or Cloud
-performance. Host resource measurements, if taken for an offline benchmark, are
+performance. Whole-host resource measurements, if taken for an offline benchmark, are
 never exported by these endpoints.
 
 ## Rollout and rollback

@@ -295,4 +295,4 @@ for installation, capabilities and recovery.
 
 ## Application monitoring
 
-See [Application metrics](Application-Metrics) for opt-in application-only Prometheus endpoints, the existing-Alloy Grafana Cloud integration, seven dashboards and alert rules. This feature is unreleased; it exports no host or collector metrics.
+See [Application metrics](Application-Metrics) for opt-in application and own-process Prometheus endpoints, the existing-Alloy Grafana Cloud integration, one dashboard with eight rows and alert rules. This feature is unreleased; it exports no host or collector metrics.
