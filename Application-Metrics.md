@@ -112,6 +112,8 @@ timeout alert. Tune defaults against actual traffic; a backlog alert means a
 persistent backlog, not proof of a stalled writer. Missing application data does
 not identify whether the application or its delivery path failed.
 
+For an explanation of every chart, see the [complete dashboard panel guide](Dashboard-Panel-Guide).
+
 ## Metric dictionary and semantics
 
 `<service>` below is `agentix` or `taskix`. Families appear when their corresponding
@@ -148,7 +150,7 @@ reported as zero.
 | `taskix_memory_pending_projection` | gauge | Unpublished memory revisions |
 | `taskix_memory_pending_embeddings` | gauge | Active, unexpired memories missing the configured embedding revision |
 | `taskix_memory_embedding_failures` | gauge | Persisted embedding failure records |
-| `taskix_memories` | gauge: `state` | Stored memory lifecycle state |
+| `taskix_memories` | gauge: `status` | Stored memory lifecycle state |
 | `taskix_jev_decisions_total` | counter: `kind,outcome` | Persisted accepted/fallback decisions since baseline |
 | `taskix_jev_duration_seconds` | histogram: `kind,le` | Persisted request durations observed after the baseline; sum/count retain the mean and buckets support P95/P99 |
 | `taskix_jev_request_confidence_{sum,count}` | summary: `kind` | Available average answer confidence per request |
