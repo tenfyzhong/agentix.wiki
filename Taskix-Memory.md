@@ -27,13 +27,13 @@ or `--config`):
 
 ```toml
 [memory.providers.openai]
+api = "responses" # Explicitly required for GPT-6 Astra.
 protocol = "openai"
 base_url = "https://api.openai.com/v1"
 api_key_env = "OPENAI_API_KEY"
 
 [memory.agent]
 provider = "openai"
-api = "responses"
 model = "gpt-6-astra"
 # Optional: omit to use the provider default.
 reasoning_effort = "low"
@@ -238,8 +238,12 @@ superseded or expired work drops its running model/tool future. Provider-side
 billing may already have occurred. An unchanged message is not treated as a
 permanent cache hit: new context can require a new decision. The lease must
 exceed the task timeout plus the debounce rounded up to seconds.
-`api = "responses"` and `api = "chat_completions"` are supported for compatible
-models/providers. GPT-6 Astra requires Responses. There is no automatic model
+`memory.providers.<name>.api` accepts `responses` and `chat_completions` for
+compatible models/providers and defaults to `chat_completions` when omitted.
+The Agent uses the API of `memory.agent.provider`, together with that provider's
+`base_url` and `protocol`. Move any existing `memory.agent.api` setting into the
+referenced provider section and remove it from `[memory.agent]`; the old field
+is rejected. GPT-6 Astra requires Responses. There is no automatic model
 fallback or login-session subprocess.
 
 Embedding is optional. FTS5 supports Chinese segmentation and English identifiers
