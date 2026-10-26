@@ -84,7 +84,7 @@ Missing data is displayed as missing, not substituted with zero.
 | --- | --- |
 | Application overview | Builds, throughput, errors, queues and workflow state |
 | Messages | Inbound traffic, sends, updates, latency, retries and rejections |
-| Agents and dispatch | Backend RPC, turns, first output, in-flight work, queue capacity/age and lost events |
+| Agents and dispatch | Live connections, backend RPC, turns, first output, in-flight work, queue capacity/age and lost events |
 | Workflow | Task/Job/Issue states, age, transitions, expired leases and projection backlog |
 | Memory | API/retrieval/work/provider latency and outcomes, queues, retries, projection, embedding and lifecycle |
 | Observed token usage | Separately sourced Codex and Memory input/output/cached usage |
@@ -117,6 +117,7 @@ reported as zero.
 | Family | Type / labels | Meaning |
 | --- | --- | --- |
 | `<service>_build_info` | info: `version` | Application build presence |
+| `agentix_backend_connections` | gauge: `backend` | Live transport connections, including concurrent bridge peers |
 | `<service>_operations_total` | counter: `component,operation,outcome` | Completed operations; success/error/cancelled/timeout categories |
 | `<service>_operation_duration_seconds` | histogram: `component,operation,le` | Completed duration; boundaries .001,.005,.025,.1,.5,2,10,30,120,600,3600,+Inf seconds |
 | `<service>_operations_in_flight` | gauge: `component,operation` | Currently observed operations |
