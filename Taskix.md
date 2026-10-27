@@ -565,9 +565,33 @@ Other managed fields remain read-only projections. Existing Base definitions are
 Database commits happen before generated-document updates. A filesystem failure returns success with `projection_pending` so callers do not recreate committed work. `taskix sync` repairs the projection. Output file locks serialize independent CLI processes; temporary-file replacement protects each document. Archival writes the destination and updates managed links before removing the previous generated file. A Plan replacement body is committed with its lease check and retained until projection acknowledges it, so interrupted publication can be retried. Back up the database and document tree together; editable bodies are not recoverable from SQLite alone.
 
 ```sh
-taskix doctor --json  # healthy, missing_plans, database/projection sequence
+taskix status --json  # Memory and metrics service availability
+taskix doctor --json  # service diagnostics plus Plan/document checks
 taskix sync
 ```
+
+### Service diagnostics
+
+`taskix status` and `taskix doctor` replace `taskix memory status` and
+`taskix memory doctor`; update scripts using the old subcommands. Both commands
+work when only metrics is enabled and do not start services or initialize missing
+databases. Existing Memory status/configuration fields remain available.
+
+- `enabled` and `online` indicate whether either capability is enabled or reachable.
+- `memory_enabled` and `memory_online` report Memory independently. `--project`
+  still scopes Memory status; metrics availability is service-wide.
+- `metrics` includes `enabled`, `configuration_valid`, `listen`, `endpoint`, and
+  `online`. The probe uses a bounded local HTTP request and checks for Taskix's
+  build metric. Invalid metrics configuration is reported with a sanitized error.
+- `doctor` also checks Memory configuration without a model request and preserves
+  `healthy`, `missing_plans`, and database/projection sequences. `healthy` refers
+  to task document consistency, not service availability; a missing task database
+  reports `healthy: false`. These checks use read-only database access.
+
+A reachable metrics endpoint does not prove that every collector snapshot is
+current or that remote-write delivery is working. Inspect the component fields
+individually: `online: true` can mean one capability is reachable while the other
+is unavailable. Use `taskix serve` to start configured capabilities.
 
 ### Data coverage and recovery
 

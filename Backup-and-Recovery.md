@@ -318,7 +318,7 @@ their `-wal`/`-shm` files together in a separate rollback directory. Point
 `[storage].path` and `[memory.storage].path` at the verified restored files, or
 install both snapshots while every writer is stopped; never combine an old WAL
 with a restored main file. The script does not change configuration or live data.
-Restart memory service and inspect `taskix memory status`, `work` and `source`.
+Restart memory service and inspect `taskix status`, `work` and `source`.
 It validates the pair before starting workers and resumes durable queue entries
 after lease expiry. A restored older memory snapshot can replay newer retained
 task sources; incompatible/forked task histories are rejected, not silently reset.

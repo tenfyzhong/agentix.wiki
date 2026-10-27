@@ -273,3 +273,10 @@ remain available; their exposition family now has histogram type. New buckets
 start with the new collector baseline, not historical data. Tail quantiles are
 bucket-based estimates, become unstable with sparse traffic, and cannot resolve
 values above the highest finite boundary. Read them alongside decision volume.
+
+## Taskix service diagnostics
+
+Use `taskix status --json` to inspect Memory and metrics availability, including
+metrics-only deployments. Use `taskix doctor --json` for configuration and local
+database/document checks. See [Taskix diagnostics](Taskix#service-diagnostics)
+for field semantics and the command migration.

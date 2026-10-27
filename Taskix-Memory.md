@@ -57,10 +57,10 @@ Provide the named provider credential to the **service process**, then run:
 
 ```sh
 export TASKIX_MEMORY_ENABLED=true
-taskix memory doctor
+taskix doctor
 taskix serve
 # From another terminal in a registered project:
-taskix memory status
+taskix status
 taskix memory search 'offline deployment'
 ```
 
@@ -123,7 +123,7 @@ process-wide accounting across reloads. Named providers also share admission acr
 finish and withholds new requests until usage falls below the new limit.
 Database paths, enabled state, IPC connection/size limits and logging settings
 require a restart; an incompatible reload keeps
-the running configuration intact. `memory doctor` checks configuration,
+the running configuration intact. `taskix doctor` checks configuration,
 credential availability, database identity and service availability without a
 model request. Credential availability in doctor refers to the CLI environment;
 `service.provider_errors` describes the running process. `doctor` and `status`
