@@ -59,7 +59,7 @@ Exported `http_proxy`/`HTTP_PROXY` and `https_proxy`/`HTTPS_PROXY` apply to Slac
 - Use `/agentix /help` to see commands. The text after `/agentix` is passed unchanged as an Agentix command or prompt.
 - In a thread, mention the bot on every message. Each thread has its own attachment, separate from the parent channel and sibling threads. Replies remain in that thread. Slack does not support custom slash commands inside threads; use mentions there.
 - Approval and plan-input buttons use the same single-use action tokens as other channels. Consumed controls are removed and the result is shown in place.
-- Create an Issue with `@Agentix /issue new --title "Investigate failure" Details` or `/issue new --title "Investigate failure" Details`. Use explicit Issue edit controls to revise requirements; editing the source message does not modify the Issue.
+- Create an Issue with `@Agentix /issue new -title "Investigate failure" Details` or `/issue new -title "Investigate failure" Details`. Use explicit Issue edit controls to revise requirements; editing the source message does not modify the Issue.
 
 Thread replies route to their thread's session; they do not fetch or automatically quote the parent message. File-only messages are ignored. Long output is bounded to Slack's block limits with a visible truncation marker. Nonterminal stream and working-duration updates have a two-second minimum interval; final results bypass that interval.
 
