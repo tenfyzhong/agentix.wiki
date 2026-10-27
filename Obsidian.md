@@ -222,3 +222,9 @@ Issue type selection is available in the unreleased schema 26 version. The
 **Type** dropdown offers `feature`, `bug`, `enhancement`, `documentation`,
 `question`, `refactor` and **None**. Upgrade Taskix, Agentix and Taskix Sync together;
 existing Issues remain unclassified. See [Issue types](Taskix#issue-types-schema-26-unreleased).
+
+Editing an existing Issue's `issue_type` property also synchronizes the label
+back to SQLite after five idle seconds in the unreleased version. An empty,
+null, or removed property clears it. Invalid labels, stale revisions, and type
+changes on terminal Issues are rejected while preserving the saved note.
+Reopen terminal Issues first. Install the matching CLI and reload Taskix Sync.

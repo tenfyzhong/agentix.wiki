@@ -846,7 +846,14 @@ requirement. Title and type options may appear in either order before the descri
 Issue details display the label and offer **Type** to select another label or
 **None**. Owner, conversation and revision checks protect these controls.
 
-The `issue_type` note property exposes the label in Obsidian. New Issue Base
+In the unreleased version, editing the `issue_type` note property in Obsidian
+also writes the type back to SQLite after five idle seconds. Use one of the
+supported labels above; empty, null, or removed properties clear the type.
+Invalid values, stale revisions, and changes on terminal Issues are rejected
+without overwriting the saved note. Reopen terminal Issues before editing their
+type. Upgrade and reload Taskix Sync together with the matching CLI.
+
+New Issue Base
 layouts include it; existing customized layouts remain intact and can add the
 property manually. Schema 26 prevents older connected clients from dropping a
 saved type. Upgrade the CLI, Agentix service and desktop plugin together.
