@@ -329,6 +329,6 @@ Issue management is available with `/issues [STATUS] [--milestone ID]`, `/issue 
 
 In the unreleased schema 26 version, `/issue new --type bug Login fails` creates
 an Issue with a type label. Details offer **Type** to choose `feature`, `bug`,
-`enhancement`, `documentation`, `question`, `task`, or **None**. The existing
+`enhancement`, `documentation`, `question`, `refactor`, or **None**. The existing
 untyped creation command remains valid. Upgrade Agentix and Taskix together;
 see [Issue types](Taskix#issue-types-schema-26-unreleased).

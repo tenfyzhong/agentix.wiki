@@ -832,7 +832,7 @@ reopening the Issue. Public mutations cannot override the internal content hashe
 
 After upgrading Agentix, Taskix and the Obsidian Taskix Sync plugin together,
 Issues support one optional type: `feature`, `bug`, `enhancement`,
-`documentation`, `question`, or `task`. Existing Issues stay unclassified.
+`documentation`, `question`, or `refactor`. Existing Issues stay unclassified.
 Choose **Type** in the New Issue dialog, or use
 `taskix issue create --project PROJECT --title "Login fails" --type bug`.
 Use `taskix issue update ID --type enhancement` to change it and

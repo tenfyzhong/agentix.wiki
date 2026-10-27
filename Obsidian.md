@@ -220,5 +220,5 @@ and file APIs; live desktop behavior still needs acceptance after installation.
 
 Issue type selection is available in the unreleased schema 26 version. The
 **Type** dropdown offers `feature`, `bug`, `enhancement`, `documentation`,
-`question`, `task` and **None**. Upgrade Taskix, Agentix and Taskix Sync together;
+`question`, `refactor` and **None**. Upgrade Taskix, Agentix and Taskix Sync together;
 existing Issues remain unclassified. See [Issue types](Taskix#issue-types-schema-26-unreleased).
