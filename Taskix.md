@@ -127,20 +127,21 @@ Each Issue has a fixed Markdown template in `Projects/<project>/Issues/`: Requir
 
 Pending publication retries (`taskix sync --pending`) check registered Issue and Milestone notes before writing; conflicting authored edits remain untouched and the publication stays queued. Resolve the conflict against the committed content before retrying. Revision-guarded content updates never silently rebase over synchronized edits; reread the current revision and content before retrying. Status transitions use metadata revision guards and related Job checks without validating the prose.
 
-To rename an Issue in Obsidian, edit its **title** property. After five idle
+To rename an Issue or Milestone in Obsidian, edit its **title** property. After five idle
 seconds, Taskix Sync writes the title and readable name to the database and
 updates the note's leading `#` heading. The numbered filename and related links
 follow the normal name normalization and collision rules. Requirement, Acceptance
-Criteria, Notes, and headings inside those sections are preserved. Empty,
+Criteria, Notes, Milestone Goal, and headings inside those sections are preserved. Empty,
 non-text, multiline, and stale title edits report an error and keep the saved
 note for correction. Update Taskix and reload the Taskix Sync plugin to enable
-this behavior; `taskix obsidian sync ISSUE_ID` also imports the edit explicitly.
+this behavior; `taskix obsidian sync ISSUE_ID` or
+`taskix obsidian sync MILESTONE_ID` also imports the edit explicitly.
 
 You can also rename the note using Obsidian's top title or file explorer. Keep
-it in the same Issues directory and preserve the `YYMMDD-NNNN-` filename prefix.
+it in the same Issues or Milestones directory and preserve the `YYMMDD-NNNN-` filename prefix.
 The suffix becomes the database title and leading body heading after the same
 idle delay. Use a portable name of at most 48 characters. Taskix checks the stable
-Issue ID, Project, revision, and unique destination; ambiguous copies, conflicting
+Issue or Milestone ID, Project, revision, and unique destination; ambiguous copies, conflicting
 property edits, or name collisions report an error and retain the renamed note.
 An existing duplicate old/new pair requires reconciliation before automatic
 rename import can proceed. Upgrade Taskix for this filename-rename support.
