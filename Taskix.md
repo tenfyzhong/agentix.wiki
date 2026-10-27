@@ -851,7 +851,9 @@ also writes the type back to SQLite after five idle seconds. Use one of the
 supported labels above; empty, null, or removed properties clear the type.
 Invalid values, stale revisions, and changes on terminal Issues are rejected
 without overwriting the saved note. Reopen terminal Issues before editing their
-type. Upgrade and reload Taskix Sync together with the matching CLI.
+type. Status reconciliation preserves pending type edits instead of restoring the
+previous database label before delivery. Empty text saved as `""` is also treated
+as clearing the type. Upgrade and reload Taskix Sync together with the matching CLI.
 
 New Issue Base
 layouts include it; existing customized layouts remain intact and can add the
