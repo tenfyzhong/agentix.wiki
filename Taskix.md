@@ -253,7 +253,7 @@ stage decision: changing or reopening an Issue later does not reopen its Milesto
 
 ### Managing Issues through IM
 
-With task boards enabled, use `/issues [STATUS] [--milestone ID]`, `/issue ID`, `/issue new <description>` and `/milestones`. The Issue list defaults to ALL, accepts five case-insensitive status filters and applies filters before six-item pagination. New Issue uses the first description line as its title and preserves the complete description as the requirement. Message identity deduplicates retries. Browse, edit and acceptance controls work without an agent session and on read-only attachments; a Project picker resolves missing attachment context. Details offer requirement/acceptance/notes editing, Milestone selection, related Job paging, submit/accept/reject/reopen/cancel controls and execution controls.
+With task boards enabled, use `/issues [STATUS] [--milestone ID]`, `/issue ID`, `/issue new --title "Title" [description]` and `/milestones`. The Issue list defaults to ALL, accepts five case-insensitive status filters and applies filters before six-item pagination. New Issue requires an explicit nonblank `--title` value and preserves the optional description separately as the requirement. Quote titles containing spaces with single or double quotes. Missing, blank and duplicate title options are rejected before Project selection; the old description-only form is no longer accepted. Message identity deduplicates retries. Browse, edit and acceptance controls work without an agent session and on read-only attachments; a Project picker resolves missing attachment context. Details offer requirement/acceptance/notes editing, Milestone selection, related Job paging, submit/accept/reject/reopen/cancel controls and execution controls.
 
 Start/Continue/New round selects a writable same-Project session. Select an existing session, create a new session through the backend's supported command, or create a workspace through its existing backend/directory picker. Session workspace and attachment epoch are revalidated. An owned Task on another Job prevents starting a different round. Continue reuses the owned Job first; multiple other active rounds require a choice. Dispatch carries the explicit Issue ID and, when continuing, Job ID, with full requirement and acceptance context. Job completion notices keep the Issue ACTIVE and offer another round. Issue acceptance is separate from Job approval.
 
@@ -839,9 +839,10 @@ Use `taskix issue update ID --type enhancement` to change it and
 `taskix issue update ID --clear-type` to clear it. Reopen terminal Issues before
 changing their type.
 
-In IM, `/issue new --type bug Login fails` sets the type when creating the Issue.
-The remaining first line supplies the title and the remaining full description
-supplies the requirement. `/issue new <description>` still works without a type.
+In IM, `/issue new --title "Login fails" --type bug Details` sets the type when creating the Issue.
+The explicit title is mandatory; the remaining description supplies the optional
+requirement. Title and type options may appear in either order before the description.
+`/issue new --title "Title" [description]` works without a type.
 Issue details display the label and offer **Type** to select another label or
 **None**. Owner, conversation and revision checks protect these controls.
 

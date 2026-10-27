@@ -42,14 +42,14 @@ An attached session can claim a Task and use state actions; Block, Wait, and Fai
 Use `/issues [STATUS] [--milestone ID]` to browse Issues; ALL is the default. Status filters are case-insensitive and apply before six-item paging. `/milestones` shows goals and accepted/total/cancelled progress. Without an attachment, select a Project from the picker. Create a requirement with:
 
 ```text
-/issue new Add CSV export
+/issue new --title "CSV export" Add CSV export
 
 Preserve the current filter and column order.
 - Include a header row
 - Cover Unicode values
 ```
 
-The first line becomes the title and the full description becomes the requirement. The reply opens Issue details. Add acceptance criteria through **Edit acceptance** before submitting for review. Browse/edit/acceptance works without an agent session and on read-only attachments.
+The explicit `--title` value is required and cannot be empty or whitespace-only. Quote titles containing spaces with single or double quotes. The optional description becomes the requirement, preserving its internal line breaks; a title alone is valid. Description-only commands are rejected. The reply opens Issue details. Add acceptance criteria through **Edit acceptance** before submitting for review. Browse/edit/acceptance works without an agent session and on read-only attachments.
 
 **Start**, **Continue** and **New round** select a writable session in the same Project, with existing-session, supported new-session and workspace creation options. One Issue may require several Jobs. A Job ending leaves its Issue active; submit it explicitly after all related Jobs are closed, then accept or reject after verification. Cancel stops unfinished associated work. Reopen preserves history. `/cancel` clears pending IM input or execution selection; it does not cancel the Issue itself.
 

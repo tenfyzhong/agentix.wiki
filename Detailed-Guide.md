@@ -325,10 +325,9 @@ Browsing reads current task data without changing task state or Plan hashes. Nav
 Install the [Agentix bridge](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP) in the original terminal before attaching. Pi/OMP extensions connect to the local control endpoint owned by `agentix serve` and retry in the background if it is unavailable. A service can enable `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, and `[agent.claude]` together. Sessions use backend-qualified IDs, while native task leases keep their original IDs. Commands reflect each host's available capabilities; Pi/OMP busy-session messages enter FIFO and `/steer` explicitly steers. Claude Code connects through `[agent.claude]` and the [plugin with rmux input](https://github.com/tenfyzhong/agentix/wiki/Claude-Code), with prompt, history, and status capabilities.
 
 
-Issue management is available with `/issues [STATUS] [--milestone ID]`, `/issue ID`, `/issue new <description>` and `/milestones`, including without a writable attachment. Details offer edits, review and execution. Start/Continue/New round chooses a writable same-Project session through the existing session/new-session/workspace flows. Pending replies and controls are owner/epoch/revision scoped; `/cancel` clears them. A Job ending does not complete its Issue. See [Issue workflow](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-issues-and-milestones).
+Issue management is available with `/issues [STATUS] [--milestone ID]`, `/issue ID`, `/issue new --title "Title" [description]` and `/milestones`, including without a writable attachment. Details offer edits, review and execution. Start/Continue/New round chooses a writable same-Project session through the existing session/new-session/workspace flows. Pending replies and controls are owner/epoch/revision scoped; `/cancel` clears them. A Job ending does not complete its Issue. See [Issue workflow](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-issues-and-milestones).
 
-In the unreleased schema 26 version, `/issue new --type bug Login fails` creates
+In the unreleased schema 26 version, `/issue new --title "Login fails" --type bug Details` creates
 an Issue with a type label. Details offer **Type** to choose `feature`, `bug`,
-`enhancement`, `documentation`, `question`, `refactor`, or **None**. The existing
-untyped creation command remains valid. Upgrade Agentix and Taskix together;
+`enhancement`, `documentation`, `question`, `refactor`, or **None**. Creation requires `--title "Title"` even without a type; the description is optional. Upgrade Agentix and Taskix together;
 see [Issue types](Taskix#issue-types-schema-26-unreleased).
