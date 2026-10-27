@@ -146,6 +146,13 @@ property edits, or name collisions report an error and retain the renamed note.
 An existing duplicate old/new pair requires reconciliation before automatic
 rename import can proceed. Upgrade Taskix for this filename-rename support.
 
+When Obsidian updates linked Issues before a Milestone rename is imported, Taskix
+Sync preserves the link to that same Milestone during the five-second delay.
+It does not reassign the Issues or report the unchanged Issue status as a failed
+transition. The moved note must keep its identity, Project, revision, directory,
+and numbered prefix, and the original source must be absent. Copied or invalid
+links still report errors. Reload the updated Taskix Sync plugin for this handling.
+
 Right-click the registered active Project's exact **Issues** directory and choose **New Issue** to enter a title, optional Type and optional Milestone. The CLI template generates the note and the plugin opens it. Requirement, Acceptance Criteria and Notes are optional and stored only in the Obsidian document. Copied, nested and archived directories do not offer creation. Keep protected text-region markers and identity properties intact. Deleting a note does not cancel the Issue.
 
 Right-click the registered active Project's `Milestones/` directory and choose **New Milestone**. Enter a title and an optional goal, then select **Create Milestone**. Taskix Sync uses `milestone create` and the same fixed template as CLI creation: managed identity/progress properties, an editable Goal section and an embedded Issues view. The generated file opens after publication; retries use an idempotency key and publication conflicts display a recovery notice. Copied, archived, or nested directories cannot create a Milestone through this menu.
