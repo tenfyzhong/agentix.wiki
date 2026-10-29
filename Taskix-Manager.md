@@ -155,7 +155,7 @@ its host process environment before starting/restarting the host:
 ```fish
 set -gx TASKIX_DECISION_METRICS_ENABLED true
 # Optional: use an absolute path to a separate statistics database.
-set -gx TASKIX_DECISION_METRICS_DB "$HOME/.local/state/taskix/jev-metrics.sqlite"
+set -gx TASKIX_DECISION_METRICS_DB "$HOME/.local/state/taskix/decision-metrics.sqlite"
 ```
 
 Only `true` (case insensitive) or `1` enables writes. Unset/false skips metric
@@ -163,9 +163,11 @@ collection, SQLite loading, directory creation and database access. The decision
 also be enabled with valid configuration. Recording starts with subsequent prompts;
 there is no historical backfill. Tool heartbeats do not
 write routing statistics. The default database is
-`$XDG_STATE_HOME/taskix/jev-metrics.sqlite`, or
-`~/.local/state/taskix/jev-metrics.sqlite` when XDG_STATE_HOME is unset. It is separate
-from the Taskix task database. Newly created directories/files use 0700/0600 modes.
+`$XDG_STATE_HOME/taskix/decision-metrics.sqlite`, or
+`~/.local/state/taskix/decision-metrics.sqlite` when XDG_STATE_HOME is unset. It is separate
+from the Taskix task database. Existing `jev-metrics.sqlite` files are not
+automatically moved or selected; set `TASKIX_DECISION_METRICS_DB` to their path
+to keep using historical observations. Newly created directories/files use 0700/0600 modes.
 
 Each prompt records a generated request ID, timestamp, host session/turn when
 available, Project ID, provider, protocol, model, configured threshold, preparation duration, whether

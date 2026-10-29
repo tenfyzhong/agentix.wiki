@@ -68,10 +68,12 @@ including `false` or blank, overrides the old switch. Legacy credentials are
 never inherited by another provider or protocol.
 
 Metrics aliases are provider-independent: new `TASKIX_DECISION_METRICS_*`
-variables take priority over `TASKIX_JEV_METRICS_*`. The default path remains
-`$XDG_STATE_HOME/taskix/jev-metrics.sqlite`, or
-`~/.local/state/taskix/jev-metrics.sqlite`, to preserve existing observations.
-There is no second database and no change to the task database.
+variables take priority over `TASKIX_JEV_METRICS_*`. The default path is
+`$XDG_STATE_HOME/taskix/decision-metrics.sqlite`, or
+`~/.local/state/taskix/decision-metrics.sqlite`.
+Existing `jev-metrics.sqlite` files are not automatically moved or selected.
+To keep using historical observations, explicitly set `TASKIX_DECISION_METRICS_DB`
+to the old file path. The task database is unchanged.
 
 ## Decisions and failure behavior
 
