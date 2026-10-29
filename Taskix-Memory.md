@@ -90,7 +90,7 @@ See [outbound proxies](https://github.com/tenfyzhong/agentix/wiki/Configuration-
 for examples and bypass rules. Restart the service after changing exported variables.
 
 If Fish is your account login shell, export `TASKIX_MEMORY_ENABLED`, service API
-keys, proxy settings and Jev variables in its configuration with `set -gx`, outside `status is-interactive`
+keys, proxy settings and decision service variables in its configuration with `set -gx`, outside `status is-interactive`
 guards. Variables set only in an existing terminal are not available to a new
 login shell started by a service manager. The main agent's subscription is not
 provider authentication. Homebrew formulae can invoke `taskix serve`
@@ -159,37 +159,51 @@ before logging initializes and appear only on stderr. Restart after changing
 logging settings; `taskix reload` rejects those changes and keeps the active
 configuration intact.
 
-## Optional Jev extraction screening
+<a id="optional-jev-extraction-screening"></a>
 
-The memory service reuses the existing Jev connection, enable and metrics
+## Optional decision extraction screening
+
+Screening supports Typesafe/Jev, OpenAI Decisions and third-party services.
+See [Decision Providers](Decision-Providers) for provider/protocol selection,
+connection defaults and compatibility. The protocol, not provider name, selects
+the wire adapter.
+
+The memory service reuses the existing decision service connection, enable and metrics
 environment variables, with an independent memory confidence threshold. There is no
 separate memory triage configuration section. Supply these to the **service
 process**, just as for the host plugin:
 
 | Variable | Behavior |
 | --- | --- |
-| `TASKIX_JEV_ENABLED` | `true` or `1` enables screening, case-insensitive; otherwise extraction goes directly to the model |
-| `TASKIX_JEV_URL` | Existing Jev evaluation URL, used directly |
-| `TASKIX_JEV_API_KEY` | Existing Bearer credential |
-| `TASKIX_JEV_MODEL` | Defaults to `jev-latest` |
-| `TASKIX_MEMORY_JEV_MIN_CONFIDENCE` | Memory-only threshold, defaults to `0.75`, range `0.5..1`; never reads or falls back to `TASKIX_JEV_MIN_CONFIDENCE` |
-| `TASKIX_JEV_METRICS_ENABLED` | `true` or `1` enables best-effort metrics |
-| `TASKIX_JEV_METRICS_DB` | Existing metrics database override; otherwise the usual XDG state path |
+| `TASKIX_DECISION_ENABLED` | `true` or `1` enables screening, case-insensitive; otherwise extraction goes directly to the model |
+| `TASKIX_DECISION_PROVIDER` | `typesafe`, `openai`, or a custom service identity |
+| `TASKIX_DECISION_PROTOCOL` | `typesafe` or `openai_decisions`; independent of provider identity |
+| `TASKIX_DECISION_URL` | Full endpoint; defaults only for the matching OpenAI built-in |
+| `TASKIX_DECISION_API_KEY` | Existing Bearer credential |
+| `TASKIX_DECISION_MODEL` | `jev-latest` for Typesafe or `gpt-6-luna` for OpenAI with their matching protocol; required for third parties |
+| `TASKIX_MEMORY_DECISION_MIN_CONFIDENCE` | Memory-only threshold, defaults to `0.75`, range `0.5..1`; never reads or falls back to `TASKIX_DECISION_MIN_CONFIDENCE` |
+| `TASKIX_DECISION_METRICS_ENABLED` | `true` or `1` enables best-effort metrics |
+| `TASKIX_DECISION_METRICS_DB` | Existing metrics database override; otherwise the usual XDG state path |
 
-Missing or invalid Jev settings bypass screening without blocking extraction.
+Legacy `TASKIX_JEV_*` and `TASKIX_MEMORY_JEV_MIN_CONFIDENCE` remain fallbacks for
+Typesafe with its matching protocol. New configuration takes priority; old
+credentials never leak into other providers. Metrics aliases remain shared and
+use the existing database, upgraded transactionally to v3.
+
+Missing or invalid decision service settings bypass screening without blocking extraction.
 Changing a service process's environment requires restarting it. On macOS/Linux,
 the restart reads a fresh login-shell snapshot; `taskix reload` updates only the
 configuration. Changing a shell or the main agent's environment does not update
 an already running service.
 
 Each extraction work item is screened before repository tools or the extraction
-model run. Jev receives the full source snapshot and the current chunk; source
+model run. The decision service receives the full source snapshot and the current chunk; source
 text is treated as data. Only a valid `skip` with confidence and selected
 probability at least the configured threshold and a margin of at least `0.2`
 suppresses the model call. `extract` continues normally. Uncertain, malformed,
 low-confidence or small-margin answers, HTTP errors and the eight-second deadline
 all use model extraction. Requests
-above 30,000 UTF-8 bytes bypass Jev without truncating decision context; responses
+above 30,000 UTF-8 bytes bypass the decision service without truncating decision context; responses
 are capped at 1 MiB. Consolidation, repository reviews and queries are not gated.
 Screening concurrency is bounded by the existing worker pool.
 
@@ -213,7 +227,7 @@ category, plus counts of skip, extract and fallback decisions. `--details`,
 reasons. Counts are per work-item evaluation, including retries and chunks, not
 unique turns. `accepted` means the classifier result passed validation; both
 skip and extract can be accepted. It does not mean a memory was created or that
-a fenced work completion succeeded. Disabled/misconfigured Jev produces no Jev
+a fenced work completion succeeded. Disabled or misconfigured decision services produce no decision
 metric, matching host behavior. Metrics failures never change extraction;
 metrics contain identifiers and scores, not conversation text or credentials.
 
@@ -231,7 +245,7 @@ backfill when opening an older database. Neighbor lookup returns summaries;
 message bodies are read separately when needed.
 
 `[memory.agent].extraction_debounce_ms` defaults to `1000` (range `0..60000`);
-zero disables the wait. Claimed extraction waits before Jev or model execution
+zero disables the wait. Claimed extraction waits before decision service calls or model execution
 so rapid revisions can supersede it without paying for a request. Every source
 snapshot remains durable. Lease validity is checked approximately every 200 ms;
 superseded or expired work drops its running model/tool future. Provider-side

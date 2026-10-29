@@ -6,38 +6,50 @@ Hosts stage visible user prompts and agent replies in SQLite session drafts befo
 
 When discussion leads to implementation, the agent selects the related pending turns and attaches them atomically on Job creation or follow-up, or explicitly to an ACTIVE Job. The generated **Conversation** preserves the selected original inputs and replies in order, including superseded alternatives and Codex Plan-mode questions and answers. A new Job's **Prompt** comes from the earliest selected request; follow-up preserves its original Prompt. Unrelated turns remain pending. Discussion alone produces no Job note. Drafts survive restart and expire after 30 days of session inactivity; recorded Job history is retained. Existing Jobs are not scanned or backfilled automatically. Upgrade Taskix, this plugin, and Agentix together. See [conversation capture](https://github.com/tenfyzhong/agentix/wiki/Taskix#job-conversation-records).
 
-Before the lifecycle write, the packaged `discussion.mjs` helper classifies pending turns against the final delivery target. It uses the same opt-in Jev settings below, sends full candidate messages rather than excerpts, and never writes task state. The current turn is always included. Disabled Jev, uncertainty, errors, incomplete candidate pages, more than 24,000 bytes of context, or the eight-second deadline defer to the agent, which reads the original pending turns. The helper rechecks candidate and target revisions and returns guarded write arguments. Creation also binds the classified title, goal, and current prompt with a fingerprint. A changed target requires reassessment. Its metrics are recorded separately from prompt-time Job routing.
+Before the lifecycle write, the packaged `discussion.mjs` helper classifies pending turns against the final delivery target. It uses the same opt-in decision service settings below, sends full candidate messages rather than excerpts, and never writes task state. The current turn is always included. Disabled decision service, uncertainty, errors, incomplete candidate pages, more than 24,000 bytes of context, or the eight-second deadline defer to the agent, which reads the original pending turns. The helper rechecks candidate and target revisions and returns guarded write arguments. Creation also binds the classified title, goal, and current prompt with a fingerprint. A changed target requires reassessment. Its metrics are recorded separately from prompt-time Job routing.
 
-## Optional Jev routing
+<a id="optional-jev-routing"></a>
 
-Jev can classify each user prompt in the host before the coding agent runs. It is
+## Optional decision routing
+
+Provider identity is separate from protocol. Built-ins are `typesafe` (Jev model)
+and `openai`; third parties can select either `typesafe` or `openai_decisions`
+using `TASKIX_DECISION_PROTOCOL`. See [Decision Providers](Decision-Providers)
+for complete configuration, OpenAI/third-party examples and legacy compatibility.
+
+
+The decision service can classify each user prompt in the host before the coding agent runs. It is
 opt-in; the existing Agent-driven workflow remains the default. Set these
 variables in the environment inherited by the host and its hook subprocesses:
 
 ```fish
-set -gx TASKIX_JEV_ENABLED true
-set -gx TASKIX_JEV_URL https://api.typesafe.ai/v1/systemone
-set -gx TASKIX_JEV_API_KEY YOUR_API_KEY
+set -gx TASKIX_DECISION_ENABLED true
+set -gx TASKIX_DECISION_PROVIDER typesafe
+set -gx TASKIX_DECISION_PROTOCOL typesafe
+set -gx TASKIX_DECISION_URL https://api.typesafe.ai/v1/systemone
+set -gx TASKIX_DECISION_API_KEY YOUR_API_KEY
 # Optional:
-set -gx TASKIX_JEV_MODEL jev-latest
-set -gx TASKIX_JEV_MIN_CONFIDENCE 0.65
+set -gx TASKIX_DECISION_MODEL jev-latest
+set -gx TASKIX_DECISION_MIN_CONFIDENCE 0.65
 ```
 
 | Variable | Behavior |
 | --- | --- |
-| `TASKIX_JEV_ENABLED` | Only `true` or `1` enables routing, case-insensitively. Default: disabled. |
-| `TASKIX_JEV_URL` | Full HTTP(S) evaluation endpoint, including `/v1/systemone` for TypeSafe. No URL is assumed. |
-| `TASKIX_JEV_API_KEY` | Sent as `Authorization: Bearer ...`; never included in model context or routing receipts. |
-| `TASKIX_JEV_MODEL` | Defaults to `jev-latest`; may pin a provider-supported Jev version. |
-| `TASKIX_JEV_MIN_CONFIDENCE` | Defaults to `0.65`, valid range `0.5`–`1`. Both confidence and selected-option probability must meet it; the winning probability must also exceed the runner-up by at least `0.2`. |
+| `TASKIX_DECISION_ENABLED` | Only `true` or `1` enables routing, case-insensitively. Default: disabled. |
+| `TASKIX_DECISION_PROVIDER` | Service identity, default `typesafe`; supports `openai` and custom names. |
+| `TASKIX_DECISION_PROTOCOL` | `typesafe` or `openai_decisions`; required for third parties, defaults from built-ins. |
+| `TASKIX_DECISION_URL` | Full HTTP(S) endpoint; required for Typesafe and third parties. OpenAI defaults to `https://api.openai.com/v1/decisions`. |
+| `TASKIX_DECISION_API_KEY` | Bearer credential; only the matching OpenAI built-in may fall back to `OPENAI_API_KEY`. |
+| `TASKIX_DECISION_MODEL` | Defaults to `jev-latest` for Typesafe or `gpt-6-luna` for OpenAI with their matching protocols; required for third parties. |
+| `TASKIX_DECISION_MIN_CONFIDENCE` | Defaults to `0.65`, valid range `0.5`–`1`. Both confidence and selected-option probability must meet it; the winning probability must also exceed the runner-up by at least `0.2`. |
 
 Disabled routing, blank URL/key, or invalid configuration uses the original
-workflow without a Jev request. Network/HTTP/JSON errors, an eight-second routing
+workflow without a decision service request. Network/HTTP/JSON errors, an eight-second routing
 deadline shared by prompt preparation (including hook heartbeat, context and transcript reads),
 candidate lookup and HTTP/body reading, low confidence, conflicting options, missing context, or stale selected
 Job revisions defer to the current Agent. They never mean “create a new Job.”
-We recommend the built-in default of `TASKIX_JEV_MIN_CONFIDENCE=0.65`.
-An explicit environment value overrides it. See the [confidence threshold guide](https://github.com/tenfyzhong/agentix/blob/main/docs/jev-confidence-thresholds.md)
+We recommend the built-in default of `TASKIX_DECISION_MIN_CONFIDENCE=0.65`.
+An explicit environment value overrides it. The historical Typesafe/Jev calibration is in the [confidence threshold guide](https://github.com/tenfyzhong/agentix/blob/main/docs/jev-confidence-thresholds.md)
 for the comparison table, provisional error labels, and configuration guidance.
 Confidence is a provider statistic, not a measured correctness guarantee;
 review representative conversations when tuning the threshold.
@@ -62,10 +74,7 @@ Abort and I/O errors still defer. Stop-time conversation recording retains its e
 32 candidate Jobs, 256 unfinished candidate Tasks, or 32 Issue candidates, or a full serialized
 request exceeding 30,000 UTF-8 bytes (including model, state, and questions),
 defers to the Agent without silently dropping candidates. Taskix state remains
-local and authoritative. The context ceiling is 32k tokens for state plus its longest question,
-matching the provider limit. The 30,000-byte total-request guard
-is a conservative policy below that ceiling, leaving service framing headroom. It is not an
-exact Jev token count and does not use a characters/4 estimate. Over-budget prompts
+local and authoritative. The 30,000-byte total-request guard remains a conservative shared policy for both protocols. It is not an exact tokenizer count and does not use a characters/4 estimate. Over-budget prompts
 return to the main Agent without HTTP; they are never silently cut to fit. Prompt preparation uses one `taskix routing snapshot --session SESSION_ID`
 process to import scoped Issue edits, renew ownership, and read bounded assignment, Issue,
 and candidate facts. Candidate Jobs and Tasks use two SQL queries in one read
@@ -76,7 +85,7 @@ This makes one CLI call per prompt, or two when revalidating a selected Job.
 candidate and revision commands require exact IDs. SQL bounds Job title/prompt/goal to 300/4,000/2,000
 characters, each recent message to 2,000, and Task title/reason to 300/1,000;
 Truncated requirements or waiting reasons mark the snapshot incomplete and defer classification. Historical messages carry an explicit excerpt marker; long historical replies alone do not invalidate candidate coverage. DONE and CANCELLED Tasks do not consume the unfinished-task budget.
-Enable Jev with a matching taskix CLI; older CLIs defer to the original Agent workflow.
+Enable decision evaluation with a matching taskix CLI; older CLIs defer to the original Agent workflow.
 See the [TypeSafe API](https://docs.typesafe.ai/api) for
 the request and response contract.
 The repository document `docs/task-routing-performance.md` contains repeatable
@@ -91,15 +100,15 @@ characters, 1,000 Goal characters, the last two messages (1,000 characters each)
 and up to eight unfinished Tasks with a total Task count. Truncation is explicit;
 the Agent can fetch complete details with `job show` / `task list` / `task show`. An existing owned assignment cannot be silently
 redirected. The Agent still issues guarded taskix lifecycle commands, including
-`job followup`; Jev never writes state, approves work, claims tasks, or starts additional execution. The original prompt, review policy and dependency rules remain in force.
+`job followup`; the decision service never writes state, approves work, claims tasks, or starts additional execution. The original prompt, review policy and dependency rules remain in force.
 
 Codex/Claude run this at `UserPromptSubmit`; Pi/OMP use `before_agent_start`. With
-valid Jev configuration, SessionStart gives a short session notice. After prompt
+valid decision service configuration, SessionStart gives a short session notice. After prompt
 routing, Codex/Claude suppress repeated workflow/Issue injection during tool calls,
 including when the Agent received a fallback at prompt entry. Cancellation notices
 and lease heartbeats remain active. Routed tool hooks reuse the heartbeat's live
 cancellation facts and skip the additional `context` process. Older CLI versions
-without cancellation facts retain the context check. Disabled or incomplete Jev
+without cancellation facts retain the context check. Disabled or incomplete decision service
 configuration makes `UserPromptSubmit` return without a taskix CLI call.
 A private, expiring receipt in the OS temporary
 directory coordinates separate hook processes; it contains only a turn identifier
@@ -107,7 +116,7 @@ and expiry. Session start/end, interruption, Stop, and the next prompt clear it.
 A missing/unreadable receipt or a different Codex turn uses the legacy tool notice.
 Hosts must load the new prompt hook; previously loaded plugin code is not hot-replaced.
 
-Jev remains the first routing step. When it is uncertain or fails, the hook returns
+The decision service remains the first routing step. When it is uncertain or fails, the hook returns
 bounded summaries directly to the current main Agent; no classifier subagent or
 private delegation snapshot is used. The routing fallback is capped at 12,000 UTF-16 code units, excluding host discussion
 and cancellation notices, and includes assignment and candidate references.
@@ -116,29 +125,41 @@ and `issue show` / `milestone show` / `job/task show` before selecting ownership
 claims, execution plans, dependencies and review policy still apply.
 
 Before fallback followup, the main Agent reads the selected Job's current revision
-and supplies `--expect-revision`. Jev success instructions also bind the observed
+and supplies `--expect-revision`. Decision service success instructions also bind the observed
 revision. A conflict requires reassessment, never dropping the guard. Disabled
 routing keeps the original context format. Install the updated plugin and reload
 the host to replace previously loaded delegation instructions.
 
-## Optional Jev statistics
+<a id="optional-jev-statistics"></a>
+
+## Optional decision statistics
+
+The neutral variables are aliases for the existing metrics capability, not a new
+database. They take priority over `TASKIX_JEV_METRICS_ENABLED` and
+`TASKIX_JEV_METRICS_DB`. Collection does not enable decisions or the HTTP exporter.
+Metrics v3 adds provider/protocol identity; historical v1/v2 rows map to
+`typesafe` / `typesafe`. Readers support all three versions without migration;
+writes migrate atomically and preserve labels. Upgrade CLI, plugin and memory
+service together, because older binaries reject v3. Reports add `by_provider`
+and `by_provider_kind`, shown under `--details`; list includes both identities.
+
 
 The plugin only collects and appends observations; taskix owns reports and human
 labels. The [versioned storage protocol](https://github.com/tenfyzhong/agentix/blob/main/plugins/taskix-manager/metrics-schema.md) defines their shared
 contract. Unknown or nonempty unversioned databases are rejected without migration;
-preserve old development statistics and choose a fresh database path for v2.
+preserve old development statistics and choose a fresh database path for v3.
 
-Statistics are disabled by default, independently of Jev routing. Enable them in
+Statistics are disabled by default, independently of decision service routing. Enable them in
 its host process environment before starting/restarting the host:
 
 ```fish
-set -gx TASKIX_JEV_METRICS_ENABLED true
+set -gx TASKIX_DECISION_METRICS_ENABLED true
 # Optional: use an absolute path to a separate statistics database.
-set -gx TASKIX_JEV_METRICS_DB "$HOME/.local/state/taskix/jev-metrics.sqlite"
+set -gx TASKIX_DECISION_METRICS_DB "$HOME/.local/state/taskix/jev-metrics.sqlite"
 ```
 
 Only `true` (case insensitive) or `1` enables writes. Unset/false skips metric
-collection, SQLite loading, directory creation and database access. Jev itself must
+collection, SQLite loading, directory creation and database access. The decision service itself must
 also be enabled with valid configuration. Recording starts with subsequent prompts;
 there is no historical backfill. Tool heartbeats do not
 write routing statistics. The default database is
@@ -147,7 +168,7 @@ write routing statistics. The default database is
 from the Taskix task database. Newly created directories/files use 0700/0600 modes.
 
 Each prompt records a generated request ID, timestamp, host session/turn when
-available, Project ID, model, configured threshold, preparation duration, whether
+available, Project ID, provider, protocol, model, configured threshold, preparation duration, whether
 HTTP was attempted, whether the route was accepted, and fallback reason. Each
 route/Issue answer records its known choice, Issue ID, confidence, selected-option
 probability, runner-up margin, validation status and rejection issue. It stores no
@@ -172,39 +193,39 @@ and question score-gate pass rates are separate; neither is human-reviewed
 accuracy. Use `--details` for fallback reasons, issues, model/threshold totals,
 reviewed accuracy and all ten score gates; JSON retains full data and adds
 `by_kind` and `by_question`. The standard summary fits an 80×24 terminal.
-Collection remains opt-in. The writer migrates v1 metrics to v2 atomically,
-preserving routing history and labels; the new CLI reads either version without
+Collection remains opt-in. The writers migrate v1/v2 metrics to v3 atomically,
+preserving routing history and labels; the new CLI reads v1/v2/v3 without
 migration. Upgrade CLI and plugin together. Past unrecorded lifecycle assessments
 cannot be recovered from the old database.
 
 The seven runtime kinds are `routing`, `discussion`, `recovery`, `outcome`,
 `review_policy`, `completion` and `memory_triage`. Issue association is an
-`issue` question inside `routing`, not an additional Jev request. All host
+`issue` question inside `routing`, not an additional provider request. All host
 integrations use the shared collectors; memory triage writes the same database
 protocol from the memory service.
 
 Only kinds with retained samples appear in the report. Enable both
-`TASKIX_JEV_ENABLED` and `TASKIX_JEV_METRICS_ENABLED` in the host and memory-service
-processes, using the same `TASKIX_JEV_METRICS_DB` to combine their observations.
-Invalid/disabled Jev configuration and deterministic discussion selection without
+`TASKIX_DECISION_ENABLED` and `TASKIX_DECISION_METRICS_ENABLED` in the host and memory-service
+processes, using the same `TASKIX_DECISION_METRICS_DB` to combine their observations.
+Invalid/disabled decision service configuration and deterministic discussion selection without
 an evaluation do not generate records. Provider errors and preflight fallbacks
 are counted when collection is enabled, but bounded best-effort writes can drop
 samples. Offline replay/evaluation scripts keep separate results; extraction and
-consolidation calls to the memory model are not Jev calls.
+consolidation calls to the memory model are not decision service calls.
 
 New integrations use the shared metrics collectors rather than writing SQL.
 JavaScript uses `withJevMetrics(..., callback, kind)` / `measureDecision`; Rust
 uses typed `DecisionMetric` and `AnswerMetric` with `MetricsCollector::record`.
 Kinds are stable identifiers matching `[a-z][a-z0-9_]{0,63}`, with no type
 whitelist. Standard report tables discover new kinds and questions automatically.
-Collectors preserve the v2 schema, atomic multi-answer writes and the 250 ms
+Collectors preserve the v3 schema, atomic multi-answer writes and the 250 ms
 best-effort budget. See the [developer integration guide](https://github.com/tenfyzhong/agentix/blob/main/plugins/taskix-manager/metrics-schema.md#adding-a-jev-decision)
 for ownership of timing, validation, nested calls and fallback outcomes.
 
 
 Add `--json` for the standard taskix response envelope. Reports display text
 tables by default; list/label use the standard human-readable JSON display.
-Queries use the same `TASKIX_JEV_METRICS_DB` setting; reading an absent database
+Queries use the same `TASKIX_DECISION_METRICS_DB` setting; reading an absent database
 fails instead of creating one. `list` shows the latest 50 requests and their
 question scores; use session/turn/time to locate the corresponding conversation.
 `report` groups adoption and reviewed accuracy by model and configured threshold,
@@ -220,7 +241,7 @@ without labels it is null, not 100%. Label the correctness of the complete propo
 route and Issue selection, not agreement with another model. Review both accepted
 and deferred samples before changing thresholds.
 
-Writing uses one transaction per assessment in a dedicated worker and closes the connection afterward. The worker receives only sanitized metrics, with an empty environment; no API key or prompt is transferred. SQLite lock waits use a 25 ms busy timeout. The parent waits at most 250 ms for worker startup and persistence, then requests termination and continues without awaiting OS cleanup. This bounds parent waiting under normal event-loop scheduling, not physical disk completion. Failures skip the sample with a generic stderr notice and never alter routing. The report labels `duration_ms` as `PREP_MS`: preparation and Jev time, excluding statistics writing and native subagent work. Reports describe successfully stored
+Writing uses one transaction per assessment in a dedicated worker and closes the connection afterward. The worker receives only sanitized metrics, with an empty environment; no API key or prompt is transferred. SQLite lock waits use a 25 ms busy timeout. The parent waits at most 250 ms for worker startup and persistence, then requests termination and continues without awaiting OS cleanup. This bounds parent waiting under normal event-loop scheduling, not physical disk completion. Failures skip the sample with a generic stderr notice and never alter routing. The report labels `duration_ms` as `PREP_MS`: preparation and decision service time, excluding statistics writing and native subagent work. Reports describe successfully stored
 samples, so dropped writes can bias them. No automatic retention/deletion is
 performed; disable collection when finished. The query tool adds no model calls.
 
@@ -228,7 +249,7 @@ performed; disable collection when finished. The query tool adds no model calls.
 
 OpenCode 2.0.32+ loads the Taskix server plugin separately from the Agentix TUI bridge. Install both with `make plugin HOSTS=opencode` from a named branch already pushed to `tenfyzhong/agentix`. It installs native GitHub packages from that branch; `SOURCE` overrides are no longer supported. Installation replaces previous branch references and legacy local registrations. Use `opencode plugin update` for remote updates. Without a `HOSTS` override, `make plugin` installs plugins for all five hosts: Codex, Pi, OMP, Claude Code, and OpenCode. For a persistent server-plugin load failure, finish active turns, run `opencode service restart`, then reopen the TUI; `--standalone` sessions only need their terminal process restarted. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths and removal.
 
-The plugin exposes the structured `taskix` tool, adds the bundled workflow skill to native discovery, routes native prompts before execution, and maintains independent lease state for each native session. It shares delivered native inbox/user IDs with Agentix Bridge, so identical real prompts and attachments remain distinct and compaction entries do not create duplicate users. Prompt admission only stages context; native delivery activates the Taskix turn. Minimal active ownership/context persists in native plugin storage for process restart and compacted-history recovery. The direct Taskix tool keeps a unique native call ID for each operation. Optional Jev settings and guarded Task/Job commands remain shared with the other hosts.
+The plugin exposes the structured `taskix` tool, adds the bundled workflow skill to native discovery, routes native prompts before execution, and maintains independent lease state for each native session. It shares delivered native inbox/user IDs with Agentix Bridge, so identical real prompts and attachments remain distinct and compaction entries do not create duplicate users. Prompt admission only stages context; native delivery activates the Taskix turn. Minimal active ownership/context persists in native plugin storage for process restart and compacted-history recovery. The direct Taskix tool keeps a unique native call ID for each operation. Optional decision service settings and guarded Task/Job commands remain shared with the other hosts.
 
 ## Prerequisites and activation
 
@@ -327,8 +348,8 @@ The shared Skill uses `claim → Plan → start → execute/verify → done`. Cl
 
 | Trigger | Behavior |
 | --- | --- |
-| Codex/Claude `SessionStart` | Restore eligible Tasks to PLANNING with a new token; inject full context by default or a short notice with Jev enabled |
-| Codex/Claude `UserPromptSubmit` | Optionally classify ownership with Jev and inject selected context or Agent fallback |
+| Codex/Claude `SessionStart` | Restore eligible Tasks to PLANNING with a new token; inject full context by default or a short notice with decision service enabled |
+| Codex/Claude `UserPromptSubmit` | Optionally classify ownership with decision service and inject selected context or Agent fallback |
 | Codex/Claude `PreToolUse`, `PostToolUse` | Renew leases and surface human cancellation facts |
 | Codex/Claude `Stop` | Renew leases; leave Issues unchanged for explicit user input |
 | Codex `Interrupt` | Block active Tasks owned by the interrupted session and release their leases |
@@ -358,7 +379,7 @@ When updating an existing local marketplace installation, rebuild/install taskix
 
 ## Issue association and execution
 
-An Issue is the durable requirement; each associated Job is an execution round. One Job may reference one Issue or remain independent. Owned association and explicit IM Issue/Job selection take priority. Otherwise Jev may select one same-Project TODO/ACTIVE Issue; uncertainty returns to the main Agent, which reads its full requirement, acceptance criteria and Milestone context. Association uses revision/content-hash guards. Planning does not activate an Issue; the first successful associated Task start does. Linking an already executing Job also activates TODO. Job delivery never submits or completes the Issue.
+An Issue is the durable requirement; each associated Job is an execution round. One Job may reference one Issue or remain independent. Owned association and explicit IM Issue/Job selection take priority. Otherwise the decision service may select one same-Project TODO/ACTIVE Issue; uncertainty returns to the main Agent, which reads its full requirement, acceptance criteria and Milestone context. Association uses revision/content-hash guards. Planning does not activate an Issue; the first successful associated Task start does. Linking an already executing Job also activates TODO. Job delivery never submits or completes the Issue.
 
 Human submission/approval checks meaningful requirement/acceptance and closed related Jobs. Reject with a reason returns to ACTIVE. Cancellation stops unfinished associated work while preserving outcomes; reopening retains history. After the requested result is delivered, wait for human input. Stop/idle never select another requirement. See [Project Issues](https://github.com/tenfyzhong/agentix/wiki/Taskix#project-issues-and-milestones).
 
@@ -388,7 +409,7 @@ Leading host plugin catalogs and internal continuation wrappers are removed
 before extracting visible user messages, while any following real request remains.
 The previous Job is an explicit hint, not an automatic ownership decision.
 
-Jev answers intent, ownership and requested work scope (review policy) in one HTTP request. Intent and ownership
+The decision service answers intent, ownership and requested work scope (review policy) in one HTTP request. Intent and ownership
 must pass the existing score gates. A question about an existing delivery returns
 `action: discussion` with that `job_id`. The
 main Agent receives that Job context without reopening it or creating a Task.
@@ -416,7 +437,7 @@ The memory worker uses independent API credentials; it does not reuse the main
 agent's login or context. No additional memory config file is needed.
 
 Codex/Claude prompt hooks and Pi/OMP `before_agent_start` retrieve at most 6,400
-bytes with a 1.5-second deadline, independently of Jev routing. Unset/disabled
+bytes with a 1.5-second deadline, independently of decision service routing. Unset/disabled
 `TASKIX_MEMORY_ENABLED` does not start the memory CLI; unavailable queries fail
 soft. Session receipts are recorded by the receiving host and deduplicate unchanged revisions,
 including offline FTS fallback. Service-side packet generation does not imply
@@ -430,10 +451,10 @@ Obsidian memory notes are read-only projections. Local file edits are never
 imported; synchronization restores SQLite content. Use memory CLI commands for
 changes and `forget` for removal.
 
-The memory service also reuses `TASKIX_JEV_ENABLED`, `TASKIX_JEV_URL`,
-`TASKIX_JEV_API_KEY` and `TASKIX_JEV_MODEL` to screen extraction. Memory uses its
+The memory service also reuses `TASKIX_DECISION_ENABLED`, `TASKIX_DECISION_URL`,
+`TASKIX_DECISION_API_KEY` and `TASKIX_DECISION_MODEL` to screen extraction. Memory uses its
 own `TASKIX_MEMORY_JEV_MIN_CONFIDENCE` (default `0.75`, range `0.5`–`1`), with no
-fallback to the routing threshold `TASKIX_JEV_MIN_CONFIDENCE`. Disabled Jev goes directly to the extraction model. Only a valid high-confidence
+fallback to the routing threshold `TASKIX_DECISION_MIN_CONFIDENCE`. When the decision service is disabled, extraction goes directly to the model. Only a valid high-confidence
 `skip` bypasses extraction. Extract, uncertain, low-score, malformed and failed
 screening results continue to the extraction model. With the existing metrics environment enabled,
 `taskix routing metrics report` includes `memory_triage` decisions.
