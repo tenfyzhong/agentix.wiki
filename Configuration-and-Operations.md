@@ -8,11 +8,11 @@ Store the actual credentials in TOML: `channel.telegram.token` for Telegram, or 
 
 Filesystem paths other than the absolute `slack_cli_path` override accept `~` or `~/...` and expands it to the current user's home directory. This includes `storage.path`, agent commands, Pi/OMP session directories, and the path portion of Agentix or Codex `unix://` endpoints. Named-user forms such as `~someone` and environment variables such as `$HOME` are not expanded.
 
-Set `multiplexer.kind` to `auto` (default), `rmux`, or `tmux`. At service startup, `auto` probes the native rmux protocol first, then the tmux command interface. Explicit `rmux` requires a successful native probe; explicit `tmux` accepts a successful tmux-compatible response, including rmux. Probes are read-only and never start a daemon. If no applicable probe succeeds, terminal management is disabled and neither terminal command is registered. Start the desired server before Agentix; restart Agentix to detect a newly available server. `multiplexer.working_dir` has been removed and is rejected; remove it from existing configuration files. Directory inference falls back to the current user’s HOME and never to the configuration directory. The selected menu is `/rmux` or `/tmux`. Changing `kind` requires a service restart. Per-agent `rmux_directory` and `multiplexer_directory` have been removed and are rejected.
+Set `multiplexer.kind` to `auto` (default), `rmux`, `tmux`, or `rex`. At service startup, `auto` probes the native rmux protocol first, then the tmux command interface, then the local Rex CLI. Explicit `rex` requires a verified local Rex server and never falls back. Explicit `rmux` requires a successful native probe; explicit `tmux` accepts a successful tmux-compatible response, including rmux. Probes are read-only and never start a daemon. If no applicable probe succeeds, terminal management is disabled and no terminal command is registered. Start the desired server before Agentix; restart Agentix to detect a newly available server. `multiplexer.working_dir` has been removed and is rejected; remove it from existing configuration files. Directory inference falls back to the current user’s HOME and never to the configuration directory. The selected menu is `/rmux`, `/tmux`, or `/rex`. Changing `kind` requires a service restart. Per-agent `rmux_directory` and `multiplexer_directory` have been removed and are rejected.
 
-The `/rmux` and `/tmux` menus create an empty shell pane for `+ Session`, `+ Window`, and either split action, then show the configured agents (Codex, Claude Code, Pi, Oh My Pi, or OpenCode). Select an agent to start it in that exact pane and attach the IM conversation. Until a selection is made, the pane remains an ordinary shell. Existing idle panes expose `Run agent` with the same selection step, even when the conversation is already attached to a different agent.
+The `/rmux`, `/tmux`, and `/rex` menus create an empty shell pane for `+ Session`, `+ Window`, and either split action, then show the configured agents (Codex, Claude Code, Pi, Oh My Pi, or OpenCode). Select an agent to start it in that exact pane and attach the IM conversation. Until a selection is made, the pane remains an ordinary shell. Existing idle panes expose `Run agent` with the same selection step, even when the conversation is already attached to a different agent.
 
-On macOS and Linux, agents launched from the `/rmux` or `/tmux` menu return to an interactive `$SHELL` (or `/bin/sh` when unset) after exiting, including unsuccessful exits. The pane remains usable in the configured working directory. Exiting that shell with Ctrl-D or `exit` closes the pane normally. This applies to new sessions, windows, splits, and reused panes; already dead panes are not revived by this change.
+On macOS and Linux, agents launched from the `/rmux`, `/tmux`, or `/rex` menu return to an interactive `$SHELL` (or `/bin/sh` when unset) after exiting, including unsuccessful exits. The pane remains usable in the configured working directory. Exiting that shell with Ctrl-D or `exit` closes the pane normally. This applies to new sessions, windows, splits, and reused panes; already dead panes are not revived by this change.
 
 Codex launches pass the selected pane’s absolute directory through `--cd` as well as the terminal process working directory. This keeps remote app-server sessions in the pane workspace instead of inheriting the server’s working directory (which can be `/` for a service). The directory is revalidated immediately before launch.
 
@@ -154,7 +154,7 @@ Configure `[agent.omp]`, the `omp` executable, and its session root. Load the OM
 
 ### Claude Code
 
-Configure `[agent.claude]` and install `agentix-bridge@agentix`. For default IM input, install rmux or tmux on PATH and run Claude inside it. The optional Channel mode requires its environment selection and startup flag. All modes use the existing control socket; see [Claude setup and delivery modes](https://github.com/tenfyzhong/agentix/wiki/Claude-Code).
+Configure `[agent.claude]` and install `agentix-bridge@agentix`. For default IM input, install rmux or tmux on PATH, or Rex and run Claude inside it. The optional Channel mode requires its environment selection and startup flag. All modes use the existing control socket; see [Claude setup and delivery modes](https://github.com/tenfyzhong/agentix/wiki/Claude-Code).
 
 ### Named backend configuration
 
@@ -218,7 +218,7 @@ Agentix requires a mention in groups. The Feishu SDK acknowledges card actions w
 
 Create a bot token and set `channel.telegram.token` to its value. Add numeric owner user IDs directly or initialize the first owner through the claim flow above. In group chats, privacy mode and bot permissions must still allow mentioned messages to reach the bot. Agentix ignores unmentioned group text.
 
-At channel startup, Agentix registers Telegram's primary commands in the order `/sessions`, `/dashboard`, `/cancel`, `/rmux` (or `/tmux` according to configuration), `/help`, omitting `/dashboard` when `task_board.enable` is false or omitted. It selects the commands menu button for private chats. After attachment, contextual commands follow in alphabetical order, including `/board` and `/jobs` when task boards are enabled, and clickable `/model` and `/reasoning` selectors for Codex; `/thinking` is not exposed. Menu registration is refreshed on every restart, so BotFather command configuration is not required. `/attach` is intentionally omitted from the menu because it requires a session ID; use the title buttons from `/sessions` instead.
+At channel startup, Agentix registers Telegram's primary commands in the order `/sessions`, `/dashboard`, `/cancel`, `/rmux` (or `/tmux` or `/rex` according to configuration), `/help`, omitting `/dashboard` when `task_board.enable` is false or omitted. It selects the commands menu button for private chats. After attachment, contextual commands follow in alphabetical order, including `/board` and `/jobs` when task boards are enabled, and clickable `/model` and `/reasoning` selectors for Codex; `/thinking` is not exposed. Menu registration is refreshed on every restart, so BotFather command configuration is not required. `/attach` is intentionally omitted from the menu because it requires a session ID; use the title buttons from `/sessions` instead.
 
 ## Service operation
 
@@ -296,3 +296,11 @@ for installation, capabilities and recovery.
 ## Application monitoring
 
 See [Application metrics](Application-Metrics) for opt-in application and own-process Prometheus endpoints, the existing-Alloy Grafana Cloud integration, one dashboard with eight rows and alert rules. This feature is unreleased; it exports no host or collector metrics.
+
+### Rex local terminals
+
+Use `[multiplexer]` with `kind = "rex"` to select Rex explicitly. Automatic detection keeps the priority rmux → tmux → Rex. Start Rex before Agentix; detection never starts a server. Rex requires a local Unix socket on macOS/Linux. Agentix checks PATH first, then Rex.app and Rex Beta.app in `/Applications` and `~/Applications` on macOS. Remote hosts and Windows terminal control are unsupported.
+
+The `/rex` menu supports the same session, window, split, and agent selection flow. New windows and splits preserve focus. Session/window names cannot begin with `-`. Codex native control includes draft confirmation, `/new`, explicit checkout selection, `/exit`, and supported dialogs. Claude uses native paste and `/clear`; OMP uses its existing native session-control flow. Terminal operations verify the original pane and process. If creation cannot be verified, inspect Rex before retrying.
+
+Rex support is available in the source implementation; use a build containing this change. Local tests use isolated deterministic Codex/Claude terminal fixtures, not live IM/model sessions. See the repository's `docs/rex-multiplexer.md` for validation commands and boundaries.

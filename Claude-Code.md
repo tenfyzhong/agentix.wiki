@@ -4,15 +4,15 @@ Claude Code connects its original terminal session to Agentix through the `agent
 
 ## Delivery modes and compatibility
 
-`AGENTIX_CLAUDE_DELIVERY` accepts exactly three modes. It defaults to `auto`; `rmux` and `tmux` are not delivery-mode values.
+`AGENTIX_CLAUDE_DELIVERY` accepts exactly three modes. It defaults to `auto`; `rmux`, `tmux`, and `rex` are not delivery-mode values.
 
 | Mode | Selection | Behavior |
 | --- | --- | --- |
-| Auto | Unset or `auto` | Read-only probes verify the inherited socket, pane and original process ancestry. Exactly one of rmux/tmux must match before any input is sent. |
+| Auto | Unset or `auto` | Read-only probes verify the inherited socket, pane and original process ancestry. Exactly one of rmux/tmux/Rex must match before any input is sent. |
 | Multiplexer | `multiplexer` | Uses the effective service `multiplexer.kind` received during Bridge registration, refreshed on every reconnect. Disabled (`null`) configuration permits registration but disables terminal prompt delivery; missing or invalid configuration rejects registration. |
 | Channel | `channel` | Uses Claude Channels with the startup flags below. No terminal multiplexer is needed for prompt delivery. |
 
-Terminal modes require installing the relevant rmux/tmux binary on PATH and starting Claude inside it. All modes require the bridge plugin. There is no fallback to another adapter after submission or an uncertain delivery.
+Terminal modes require the relevant terminal executable (Rex also supports standard macOS app discovery) and starting Claude inside it. All modes require the bridge plugin. There is no fallback to another adapter after submission or an uncertain delivery.
 
 The service configuration is global, shared by every agent:
 
@@ -25,7 +25,7 @@ Both settings require restarting Agentix when changed. Per-agent working-directo
 
 ## Install from a local checkout
 
-Use Node.js 22 or later and a Claude Code release supporting exec-form command hooks (tested with 2.1.236). For the default non-Channel mode, install rmux or tmux and make it available on PATH. The MCP SDK is bundled; plugin users do not need `npm install`. The default prompt delivery detects the original terminal and does not require Channels.
+Use Node.js 22 or later and a Claude Code release supporting exec-form command hooks (tested with 2.1.236). For the default non-Channel mode, install rmux or tmux on PATH, or Rex in a standard macOS Applications directory (or on PATH). The MCP SDK is bundled; plugin users do not need `npm install`. The default prompt delivery detects the original terminal and does not require Channels.
 
 From the Agentix checkout:
 
@@ -48,11 +48,11 @@ session_dir = "~/.claude/projects"
 
 ## Start Claude Code
 
-### Manual startup with rmux or tmux
+### Manual startup with rmux, tmux, or Rex
 
 Start or restart Agentix. For an unreleased local build, run `cargo build -p agentix` and `./target/debug/agentix serve` from the worktree; a previously installed Homebrew binary may not support the new backend or named configuration tables.
 
-In an rmux or tmux terminal, change to your project directory and start Claude normally:
+In an rmux, tmux, or Rex terminal, change to your project directory and start Claude normally:
 
 ```sh
 claude
@@ -64,7 +64,7 @@ No `--channels` or `--dangerously-load-development-channels` argument is needed.
 
 ### Start from IM
 
-Send `/rmux claude` or `/tmux claude` in IM, matching `multiplexer.kind`, and create a terminal. Agentix launches Claude without Channel flags; `agentix-bridge@agentix` must already be installed for that user. Complete any ordinary trust or permission dialogs in the terminal.
+Send `/rmux claude`, `/tmux claude`, or `/rex claude` in IM, matching `multiplexer.kind`, and create a terminal. Agentix launches Claude without Channel flags; `agentix-bridge@agentix` must already be installed for that user. Complete any ordinary trust or permission dialogs in the terminal.
 
 ### Attach the session
 
@@ -103,4 +103,6 @@ This mode requires Claude to accept the development-channel confirmation and ena
 
 ## New sessions
 
-IM `/new` requires terminal delivery with the original Claude process in rmux/tmux. It waits for active work to stop, validates an empty Claude input row, and submits `/clear`. Starting `/clear` locally also transfers the IM binding using the `SessionEnd` clear reason and `SessionStart` clear source. Parent process identity and the previous session ID distinguish replacement from resume or another Claude process. Messages sent during the gap are retained by Agentix until the replacement is attached, or paused after 120 seconds. This does not enable arbitrary slash commands through prompt delivery.
+IM `/new` requires terminal delivery with the original Claude process in rmux/tmux/Rex. It waits for active work to stop, validates an empty Claude input row, and submits `/clear`. Starting `/clear` locally also transfers the IM binding using the `SessionEnd` clear reason and `SessionStart` clear source. Parent process identity and the previous session ID distinguish replacement from resume or another Claude process. Messages sent during the gap are retained by Agentix until the replacement is attached, or paused after 120 seconds. This does not enable arbitrary slash commands through prompt delivery.
+
+For Rex, start Claude in a local Rex pane. The bridge reads `REX_SESSION` and `REX_BLOCK`, verifies the local host and process ancestry, and uses the full IDs for subsequent operations. Set service `multiplexer.kind = "rex"` for the `/rex` menu. Executable discovery also checks Rex.app and Rex Beta.app in standard macOS Applications directories; remote Rex endpoints are rejected.

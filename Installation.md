@@ -55,7 +55,7 @@ The binaries are written to `target/release/agentix` and `target/release/taskix`
 
 ### Terminal multiplexer (optional)
 
-Install and start rmux or tmux before Agentix to create new agent sessions from Telegram, Feishu, or Slack. The default `multiplexer.kind = "auto"` selects a responding rmux service first, then tmux. Explicit `rmux` verifies the native protocol; explicit `tmux` accepts a responding compatible interface. Only a detected backend exposes its `/rmux` or `/tmux` command; neither command appears when no backend is available. Restart Agentix to refresh detection. Creating a session, window, or split first previews its directory. Confirm with `Create` to open an empty shell pane, then choose a configured agent to launch in it. Existing idle panes also offer `Run agent`. The directory is inferred from the attached agent or target terminal, falling back to the current user’s HOME. `Choose directory` supports browsing and entering a path for this creation only; no task board is required. A multiplexer is optional for connecting to existing Codex sessions.
+Install and start rmux, tmux, or Rex before Agentix to create new agent sessions from Telegram, Feishu, or Slack. The default `multiplexer.kind = "auto"` selects a responding rmux service first, then tmux, then local Rex. Explicit `rmux` verifies the native protocol; explicit `tmux` accepts a responding compatible interface. Explicit `rex` requires a local Rex server. Only a detected backend exposes its `/rmux`, `/tmux`, or `/rex` command; no terminal command appears when no backend is available. Restart Agentix to refresh detection. Creating a session, window, or split first previews its directory. Confirm with `Create` to open an empty shell pane, then choose a configured agent to launch in it. Existing idle panes also offer `Run agent`. The directory is inferred from the attached agent or target terminal, falling back to the current user’s HOME. `Choose directory` supports browsing and entering a path for this creation only; no task board is required. A multiplexer is optional for connecting to existing Codex sessions.
 
 See [terminal workspaces](https://github.com/tenfyzhong/agentix/wiki/Usage#terminal-workspaces) for details.
 
@@ -107,3 +107,5 @@ source the bash files or copy the zsh/fish files to the directories above.
 
 
 Next: [configure and start Agentix](https://github.com/tenfyzhong/agentix/wiki/Getting-Started#configure).
+
+Rex executable discovery checks PATH and, on macOS, Rex.app and Rex Beta.app in `/Applications` and `~/Applications`. Rex terminal integration requires a local Unix socket on macOS/Linux; remote hosts and Windows are not supported. See [Configuration and Operations](Configuration-and-Operations#rex-local-terminals).
