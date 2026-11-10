@@ -1,6 +1,6 @@
 # Agentix user documentation
 
-Agentix connects local Codex, Pi, Oh My Pi, Claude Code, and OpenCode sessions to Telegram, Feishu, or Slack. This Wiki covers installation, configuration, and everyday use.
+Agentix connects local Codex, Pi, Oh My Pi, Claude Code, OpenCode, and Antigravity sessions to Telegram, Feishu, or Slack. This Wiki covers installation, configuration, and everyday use.
 
 ## Start here
 
@@ -17,6 +17,7 @@ Agentix connects local Codex, Pi, Oh My Pi, Claude Code, and OpenCode sessions t
 | [Slack setup](https://github.com/tenfyzhong/agentix/wiki/Slack-Setup) | Create and install the Slack app, configure permissions, and synchronize commands |
 | [Pi and OMP](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP) | Install the live-session bridge, configure endpoints, and use native sessions |
 | [Claude Code](https://github.com/tenfyzhong/agentix/wiki/Claude-Code) | Install the bridge, start in rmux/tmux, attach from IM, and recover uncertain delivery |
+| [Antigravity](https://github.com/tenfyzhong/agentix/wiki/Antigravity) | Install native agy plugins and attach the original terminal session |
 | [OpenCode](https://github.com/tenfyzhong/agentix/wiki/OpenCode) | Install TUI/server plugins, attach sessions, use controls, and answer permissions and questions |
 | [Detailed guide](https://github.com/tenfyzhong/agentix/wiki/Detailed-Guide) | Additional setup options, session behavior, and IM task-board navigation |
 
@@ -27,7 +28,7 @@ Taskix works independently of Agentix. Add it when you need Jobs, Tasks, Issues 
 | Guide | What it covers |
 | --- | --- |
 | [Taskix](https://github.com/tenfyzhong/agentix/wiki/Taskix) | Configuration, task claims, Plans, Issues and Milestones, Job review, and IM task boards |
-| [Taskix Manager](https://github.com/tenfyzhong/agentix/wiki/Taskix-Manager) | Install the host plugin for Codex, Claude Code, Pi, OMP, or OpenCode; configure optional Jev routing |
+| [Taskix Manager](https://github.com/tenfyzhong/agentix/wiki/Taskix-Manager) | Install the host plugin for Codex, Claude Code, Pi, OMP, OpenCode, or Antigravity; configure optional Jev routing |
 | [Obsidian](https://github.com/tenfyzhong/agentix/wiki/Obsidian) | Use Obsidian 1.14+ native Bases boards and Taskix Sync |
 | [Project memory](https://github.com/tenfyzhong/agentix/wiki/Taskix-Memory) | Enable the separate memory service, choose models, inspect evidence, and correct memories |
 | [Backup and recovery](https://github.com/tenfyzhong/agentix/wiki/Backup-and-Recovery) | Configure rclone, schedule backups, verify archives, and restore safely |

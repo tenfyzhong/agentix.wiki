@@ -185,7 +185,7 @@ that window is outside the live-event coverage contract.
 
 The three Agent input/output/cached tokens-per-second panels group all five hosts
 by `source` and `instance`; sources are `codex_app_server`, `pi_bridge`,
-`omp_bridge`, `claude_bridge`, and `opencode_bridge`. Memory remains separate.
+`omp_bridge`, `claude_bridge`, `opencode_bridge`, and `antigravity_bridge`. Memory remains separate.
 Only fields present in native usage are recorded; missing values are not zero.
 Input/output preserve each host's native semantics. Codex cached input is a subset
 of its input; other hosts may report cache reads separately from uncached input.

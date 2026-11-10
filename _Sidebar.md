@@ -13,6 +13,7 @@
 - [Slack app setup](https://github.com/tenfyzhong/agentix/wiki/Slack-Setup)
 - [Pi and OMP](https://github.com/tenfyzhong/agentix/wiki/Pi-and-OMP)
 - [Claude Code](https://github.com/tenfyzhong/agentix/wiki/Claude-Code)
+- [Antigravity](https://github.com/tenfyzhong/agentix/wiki/Antigravity)
 - [OpenCode](https://github.com/tenfyzhong/agentix/wiki/OpenCode)
 - [Detailed guide](https://github.com/tenfyzhong/agentix/wiki/Detailed-Guide)
 

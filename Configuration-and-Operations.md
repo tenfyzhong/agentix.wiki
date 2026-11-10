@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Copy `config/agentix.example.toml` to `$HOME/.config/agentix/config.toml` and enable one or more named backend tables: `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, `[agent.opencode]`. The table name selects the backend, so omit its `kind` field. This is the default path when `--config` is omitted. The required `[channel].kind` field selects exactly one active IM transport: `telegram`, `feishu`, or `slack`. Its matching `[channel.telegram]`, `[channel.feishu]`, or `[channel.slack]` table must exist. Any channel may start with an empty owner list so its one-time claim flow can initialize the allowlist. Inactive nested channel tables may remain in the file, but Agentix does not validate their owner lists, read their credentials, or start their adapters.
+Copy `config/agentix.example.toml` to `$HOME/.config/agentix/config.toml` and enable one or more named backend tables: `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, `[agent.opencode]`, `[agent.antigravity]`. The table name selects the backend, so omit its `kind` field. This is the default path when `--config` is omitted. The required `[channel].kind` field selects exactly one active IM transport: `telegram`, `feishu`, or `slack`. Its matching `[channel.telegram]`, `[channel.feishu]`, or `[channel.slack]` table must exist. Any channel may start with an empty owner list so its one-time claim flow can initialize the allowlist. Inactive nested channel tables may remain in the file, but Agentix does not validate their owner lists, read their credentials, or start their adapters.
 
 Store the actual credentials in TOML: `channel.telegram.token` for Telegram, or `channel.feishu.app_id` and `channel.feishu.app_secret` for Feishu; `channel.slack.bot_token` and `channel.slack.app_token` for Slack. The selected channel's credentials must be present and nonblank. Agentix reads them directly from the file, so Homebrew services need no credential environment variables. Restrict the file to your user (`chmod 600 ~/.config/agentix/config.toml` on macOS/Linux).
 
@@ -91,7 +91,7 @@ agentix reload --endpoint tcp://127.0.0.1:46783
 
 The command sends a `{"method":"reload"}` request to the local control endpoint. The server reads its own original configuration path; `--config` on the client only selects the endpoint. Explicit `--endpoint` skips loading the client's configuration. A successful command prints JSON containing `reloaded: true` and the server's configuration path. Invalid configuration, setup failures, and unsupported changes return an error and a nonzero exit status.
 
-Reload supports the selected IM channel and credentials, owner lists, Slack command names and CLI path, output settings, background-turn notifications, task-board settings (including rereading the referenced taskix configuration), and Pi/OMP/Claude/OpenCode backend additions, changes, and removals. Existing unchanged agent connections and the native bridge listener are retained. CLI proxy authentication options supplied to `serve` keep their precedence after every reload.
+Reload supports the selected IM channel and credentials, owner lists, Slack command names and CLI path, output settings, background-turn notifications, task-board settings (including rereading the referenced taskix configuration), and Pi/OMP/Claude/OpenCode/Antigravity backend additions, changes, and removals. Existing unchanged agent connections and the native bridge listener are retained. CLI proxy authentication options supplied to `serve` keep their precedence after every reload.
 
 Changes to `server.endpoint`, `storage.path`, or any logging setting require restarting the service. Changing or removing an already configured Codex backend also requires a restart because its proxy owns a live listener. These changes reject the entire reload; they are never silently ignored. Adding Codex to a service that does not yet configure it is supported.
 
@@ -274,7 +274,7 @@ Tracing timestamps use RFC 3339 in the computer's local time zone and include it
 
 - Rust 1.95 or newer is required by the pinned Feishu SDK.
 - The Codex backend requires the official standalone Codex CLI 0.153.0 or newer. Homebrew installations do not include the managed app-server layout required by Agentix.
-- One service process selects one IM channel and one or more distinct backends using `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, and `[agent.opencode]`. Run separate config/state instances for different channels.
+- One service process selects one IM channel and one or more distinct backends using `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, and `[agent.opencode]`, `[agent.antigravity]`. Run separate config/state instances for different channels.
 - Telegram converts standard Markdown in quoted agent replies to MarkdownV2 for sends and streamed edits, preserving paragraph and list boundaries inside the quote. Automatic link previews are disabled to keep structured bot responses free of unrelated webpage cards. Rendered output is conservatively bounded to 4,096 UTF-8 bytes.
 - Feishu card body output is bounded before transport.
 - Pi/OMP/Claude session listing queries live registered bridges using metadata-only RPCs. It does not discover offline JSONL files or spawn resumed RPC agents. Native bridging supports Unix control endpoints on macOS/Linux and loopback TCP endpoints on all platforms; configure the service and host with the same endpoint.
@@ -306,3 +306,13 @@ Use `[multiplexer]` with `kind = "rex"` to select Rex explicitly. Automatic dete
 The `/rex` menu supports the same session, window, split, and agent selection flow. Agentix creates an ordinary interactive shell, then runs `cd -- <directory> && <agent> <arguments>` in that shell. Exiting the agent returns directly to the same shell, without a nested wrapper or replacement shell. New windows and splits preserve focus. Session/window names cannot begin with `-`. Codex native control includes draft confirmation, `/new`, explicit checkout selection, `/exit`, and supported dialogs. Claude uses native paste and `/clear`; OMP uses its existing native session-control flow. Terminal operations verify the original pane and process. If creation cannot be verified, inspect Rex before retrying.
 
 Rex support is available in the source implementation; use a build containing this change. Local tests use isolated deterministic Codex/Claude terminal fixtures, not live IM/model sessions. See the repository's `docs/rex-multiplexer.md` for validation commands and boundaries.
+
+## Antigravity
+
+Enable `[agent.antigravity]` with `command = "agy"`. Defaults are
+`session_dir = "~/.gemini/antigravity-cli/brain"` and
+`state_dir = "~/.local/share/agentix/antigravity"`. Install both native plugins
+with `make plugin HOSTS=antigravity` and keep the original terminal running in
+tmux, rmux or Rex. Custom bridge storage requires exporting
+`AGENTIX_ANTIGRAVITY_DATA_DIR` in that terminal. See
+[Antigravity](https://github.com/tenfyzhong/agentix/wiki/Antigravity).

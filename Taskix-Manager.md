@@ -249,7 +249,7 @@ performed; disable collection when finished. The query tool adds no model calls.
 
 ## OpenCode
 
-OpenCode 2.0.32+ loads the Taskix server plugin separately from the Agentix TUI bridge. Install both with `make plugin HOSTS=opencode` from a named branch already pushed to `tenfyzhong/agentix`. It installs native GitHub packages from that branch; `SOURCE` overrides are no longer supported. Installation replaces previous branch references and legacy local registrations. Use `opencode plugin update` for remote updates. Without a `HOSTS` override, `make plugin` installs plugins for all five hosts: Codex, Pi, OMP, Claude Code, and OpenCode. For a persistent server-plugin load failure, finish active turns, run `opencode service restart`, then reopen the TUI; `--standalone` sessions only need their terminal process restarted. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths and removal.
+OpenCode 2.0.32+ loads the Taskix server plugin separately from the Agentix TUI bridge. Install both with `make plugin HOSTS=opencode` from a named branch already pushed to `tenfyzhong/agentix`. It installs native GitHub packages from that branch; `SOURCE` overrides are no longer supported. Installation replaces previous branch references and legacy local registrations. Use `opencode plugin update` for remote updates. Without a `HOSTS` override, `make plugin` installs plugins for all six hosts: Codex, Pi, OMP, Claude Code, OpenCode, and Antigravity. For a persistent server-plugin load failure, finish active turns, run `opencode service restart`, then reopen the TUI; `--standalone` sessions only need their terminal process restarted. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths and removal.
 
 The plugin exposes the structured `taskix` tool, adds the bundled workflow skill to native discovery, routes native prompts before execution, and maintains independent lease state for each native session. It shares delivered native inbox/user IDs with Agentix Bridge, so identical real prompts and attachments remain distinct and compaction entries do not create duplicate users. Prompt admission only stages context; native delivery activates the Taskix turn. Minimal active ownership/context persists in native plugin storage for process restart and compacted-history recovery. The direct Taskix tool keeps a unique native call ID for each operation. Optional decision service settings and guarded Task/Job commands remain shared with the other hosts.
 
@@ -460,3 +460,11 @@ fallback to the routing threshold `TASKIX_DECISION_MIN_CONFIDENCE`. When the dec
 `skip` bypasses extraction. Extract, uncertain, low-score, malformed and failed
 screening results continue to the extraction model. With the existing metrics environment enabled,
 `taskix routing metrics report` includes `memory_triage` decisions.
+
+## Antigravity
+
+Install both native agy plugins with `make plugin HOSTS=antigravity`. Native
+hooks stage explicit user turns and visible replies; the MCP tool binds the
+original conversation identity, executor and lease. User cancellation and MCP
+shutdown release ownership. See [Antigravity](https://github.com/tenfyzhong/agentix/wiki/Antigravity)
+for prerequisites, installation, configuration and acceptance boundaries.
