@@ -229,7 +229,9 @@ collector health/error metrics are uploaded. Reads still consume some database
 I/O and CPU; the mechanism does not promise zero overhead.
 
 The finite full operation space plus snapshot/queue/event/token allowance stays
-under 2,000 application series per installation. Build changes create historical
+under 2,200 application series per installation with six agent backends.
+The finite-operation test measures 1,636 operation series and reserves another
+450 for snapshots, queues, events and tokens. Build changes create historical
 version series; multiple installations multiply the budget. Existing OTLP series
 are separate from this budget.
 

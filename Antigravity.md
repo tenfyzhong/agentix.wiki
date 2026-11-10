@@ -1,7 +1,8 @@
 # Antigravity CLI
 
 Agentix supports the native `agy` CLI as backend `antigravity`. The acceptance
-baseline is agy 1.5.5 on macOS. It attaches to the original CLI process through
+baseline is agy 1.5.5 on macOS. Native process identity currently requires Unix
+`ps`; Windows native host support is not implemented. It attaches to the original CLI process through
 native hooks and an MCP sidecar; it does not start a second conversation to
 answer an attached session's prompts.
 
