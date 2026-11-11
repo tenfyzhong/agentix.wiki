@@ -249,11 +249,20 @@ performed; disable collection when finished. The query tool adds no model calls.
 
 ## OpenCode
 
-OpenCode 2.0.32+ loads the Taskix server plugin separately from the Agentix TUI bridge. Install both with `make plugin HOSTS=opencode` from a named branch already pushed to `tenfyzhong/agentix`. It installs native GitHub packages from that branch; `SOURCE` overrides are no longer supported. Installation replaces previous branch references and legacy local registrations. Use `opencode plugin update` for remote updates. Without a `HOSTS` override, `make plugin` installs plugins for all six hosts: Codex, Pi, OMP, Claude Code, OpenCode, and Antigravity. For a persistent server-plugin load failure, finish active turns, run `opencode service restart`, then reopen the TUI; `--standalone` sessions only need their terminal process restarted. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths and removal.
+OpenCode 2.0.32+ loads the Taskix server plugin separately from the Agentix TUI bridge. Install both directly, without cloning Agentix:
+
+```sh
+opencode plugin add 'github:tenfyzhong/agentix#main::path:plugins/taskix-manager'
+opencode plugin add 'github:tenfyzhong/agentix#main::path:plugins/agentix-bridge'
+```
+
+Use `opencode plugin update` for updates. For a persistent server-plugin load failure, finish active turns, run `opencode service restart`, then reopen the TUI; `--standalone` sessions only need their terminal process restarted. See the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for configuration paths, migration helpers and removal.
 
 The plugin exposes the structured `taskix` tool, adds the bundled workflow skill to native discovery, routes native prompts before execution, and maintains independent lease state for each native session. It shares delivered native inbox/user IDs with Agentix Bridge, so identical real prompts and attachments remain distinct and compaction entries do not create duplicate users. Prompt admission only stages context; native delivery activates the Taskix turn. Minimal active ownership/context persists in native plugin storage for process restart and compacted-history recovery. The direct Taskix tool keeps a unique native call ID for each operation. Optional decision service settings and guarded Task/Job commands remain shared with the other hosts.
 
 ## Prerequisites and activation
+
+See [Plugin installation](https://github.com/tenfyzhong/agentix/wiki/Plugin-Installation) for installation, update and removal commands for all six hosts.
 
 Install Node.js 24+ and put `taskix` on PATH. Initialize taskix with your chosen document directory before enabling the plugin. Set `TASKIX_CONFIG` if its configuration is not in the default location.
 
@@ -331,7 +340,7 @@ omp plugin install taskix-manager@agentix
 omp plugin install agentix-bridge@agentix
 ```
 
-OMP installs the plugins from the same marketplace used by Claude. The marketplace selects `plugins/taskix-manager/` and `plugins/agentix-bridge/`; each plugin selects its OMP extension through `omp.extensions`. OMP discovers `plugins/taskix-manager/skills/`, so all hosts use the same workflow and reference files. No repository-root skill copies are required. Run `make plugin HOSTS=omp` to install the current branch from GitHub. Because OMP has no marketplace branch selector, the installer clones the remote branch into `$XDG_CACHE_HOME/agentix/omp-marketplace` (default `~/.cache/agentix/omp-marketplace`) and registers that cache. It never installs files from the working checkout. Rerun the Make target for updates; `make remove-plugin HOSTS=omp` removes both registrations and cache. Restart OMP after installation.
+OMP installs the plugins from the same marketplace used by Claude. The marketplace selects `plugins/taskix-manager/` and `plugins/agentix-bridge/`; each plugin selects its OMP extension through `omp.extensions`. OMP discovers `plugins/taskix-manager/skills/`, so all hosts use the same workflow and reference files. No repository-root skill copies are required. No checkout or Make is required. To update, run `omp plugin marketplace update agentix`, then repeat both install commands with `--force`. Remove plugins with `omp plugin uninstall taskix-manager@agentix` and `omp plugin uninstall agentix-bridge@agentix`. Restart OMP after installation or update. The native marketplace follows the default branch; the non-main developer Make helper retains a managed branch checkout because OMP has no native branch selector.
 
 If `skill://taskix-manager` reports `Unknown skill` while the taskix tool is available, remove the old root package with `omp plugin uninstall agentix-plugins`, install the marketplace plugins above, and restart OMP. In a new session, check `/status` for the skill and read `skill://taskix-manager` and `skill://taskix-manager/references/commands.md`. Older repository packages placed skills only below `plugins/taskix-manager/`, outside OMP's discovery root.
 
@@ -463,8 +472,14 @@ screening results continue to the extraction model. With the existing metrics en
 
 ## Antigravity
 
-Install both native agy plugins with `make plugin HOSTS=antigravity`. Native
-hooks stage explicit user turns and visible replies; the MCP tool binds the
+Install both native agy plugins directly:
+
+```sh
+agy plugin install https://github.com/tenfyzhong/agentix/tree/main/plugins/taskix-manager
+agy plugin install https://github.com/tenfyzhong/agentix/tree/main/plugins/agentix-bridge
+```
+
+Restart agy after installation. Native hooks stage explicit user turns and visible replies; the MCP tool binds the
 original conversation identity, executor and lease. User cancellation and MCP
 shutdown release ownership. See [Antigravity](https://github.com/tenfyzhong/agentix/wiki/Antigravity)
 for prerequisites, installation, configuration and acceptance boundaries.

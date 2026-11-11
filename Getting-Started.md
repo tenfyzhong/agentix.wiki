@@ -86,7 +86,7 @@ Configure `[agent.pi]` or `[agent.omp]`, start `agentix serve`, and keep the ori
 
 ## OpenCode
 
-Install OpenCode 2.0.32+ and run `make plugin HOSTS=opencode` from a branch already pushed to GitHub, with matching Agentix/Taskix builds. Enable `[agent.opencode]`, start Agentix and OpenCode, and select `/sessions opencode`. The installer configures both the TUI bridge and Taskix server plugin. See [OpenCode setup](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for branch-based remote installs, custom endpoints and state directories.
+Install OpenCode 2.0.32+ and run the two native `opencode plugin add` commands in the [OpenCode guide](https://github.com/tenfyzhong/agentix/wiki/OpenCode), without cloning Agentix, with matching Agentix/Taskix builds. Enable `[agent.opencode]`, start Agentix and OpenCode, and select `/sessions opencode`. The installer configures both the TUI bridge and Taskix server plugin. See [OpenCode setup](https://github.com/tenfyzhong/agentix/wiki/OpenCode) for native remote installs, custom endpoints and state directories.
 
 ## Claude Code
 

@@ -4,6 +4,7 @@
 
 - [Quick start](https://github.com/tenfyzhong/agentix/wiki/Getting-Started)
 - [Installation](https://github.com/tenfyzhong/agentix/wiki/Installation)
+- [Plugin installation](https://github.com/tenfyzhong/agentix/wiki/Plugin-Installation)
 - [Commands and daily use](https://github.com/tenfyzhong/agentix/wiki/Usage)
 - [Configuration and operations](https://github.com/tenfyzhong/agentix/wiki/Configuration-and-Operations)
 
