@@ -896,3 +896,26 @@ New Issue Base
 layouts include it; existing customized layouts remain intact and can add the
 property manually. Schema 26 prevents older connected clients from dropping a
 saved type. Upgrade the CLI, Agentix service and desktop plugin together.
+
+## Excluding test directories (unreleased)
+
+Configure local automatic tracking in `~/.config/taskix/config.toml` (or the file selected by `TASKIX_CONFIG` / `--config`):
+
+```toml
+[tracking]
+exclude_paths = ["/private", "~/workspace/sandbox"]
+```
+
+Every rule matches the directory itself and all descendant directories, whether or not they are Git repositories. `/private` excludes `/private/tmp/demo`, including any repositories inside it, but does not match `/private-other`. Paths must be absolute or begin with `~/`; nonexistent directories may be configured in advance. Symlinks are resolved to physical paths. Rules do not support glob patterns or negation.
+
+The current directory and Git main repository root are checked. Excluding the main repository covers its worktrees; excluding only a worktree leaves the main checkout and other worktrees enabled.
+
+Inspect the policy without opening the database or generating documents:
+
+```sh
+taskix project check --path /private/tmp/demo --json
+```
+
+The result contains `tracking.enabled`, `tracking.matched_rule`, and `tracking.matched_path`. Excluded workspaces skip automatic registration, routing, discussion staging, conversation capture, and task memory injection. Explicit registration and management commands remain available. Existing records are preserved; archive historical projects separately after closing their Issues and Jobs. Existing Task lease renewal and cleanup remain available.
+
+Upgrade Taskix, Agentix, and the host plugins together. Restart hosts and Agentix after changing the policy. Removing a rule restores future automatic capture without backfilling excluded conversations.
