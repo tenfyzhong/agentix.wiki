@@ -481,21 +481,21 @@ Clicking a node's label opens its Task note. The graph uses an HTML internal lin
 
 ### Task language
 
-Task language is a skill preference, configured with `AGENT_TASK_LANG` in the agent host environment. It controls task decomposition, Job/Task titles and concise names, goals, Notes, and Plan prose. The default is English (`en`) when unset or blank; `zh-CN` selects Chinese, and other languages such as `ja` are passed to the agent without a CLI allowlist. Explicit language instructions for the current work take precedence.
+Task language is a skill preference, configured with `TASKIX_LANG` in the agent host environment. It controls task decomposition, Job/Task titles and concise names, goals, Notes, and Plan prose. The default is English (`en`) when unset or blank; `zh-CN` selects Chinese, and other languages such as `ja` are passed to the agent without a CLI allowlist. Explicit language instructions for the current work take precedence.
 
 ```fish
-set -Ux AGENT_TASK_LANG zh-CN
+set -Ux TASKIX_LANG zh-CN
 ```
 
 For a macOS desktop host launched outside fish, set the environment before restarting that host:
 
 ```sh
-launchctl setenv AGENT_TASK_LANG zh-CN
+launchctl setenv TASKIX_LANG zh-CN
 ```
 
-Codex/Claude hooks and Pi/OMP extensions include `task_language` in injected agent context. This field belongs to the plugin, not `taskix context`. taskix has no language option, ignores `AGENT_TASK_LANG` and the obsolete `TASKIX_LANGUAGE`, and uses fixed English labels for generated sections. Supplied names and prose remain unchanged; changing the skill preference does not translate existing documents.
+Codex/Claude hooks and Pi/OMP extensions include `task_language` in injected agent context. This field belongs to the plugin, not `taskix context`. taskix has no language option, ignores `TASKIX_LANG` and the obsolete `TASKIX_LANGUAGE`, and uses fixed English labels for generated sections. Supplied names and prose remain unchanged; changing the skill preference does not translate existing documents.
 
-When upgrading, rename the host environment variable to `AGENT_TASK_LANG`, remove `TASKIX_LANGUAGE`, and remove `[documents].language` from taskix configuration. The config loader tolerates and ignores that legacy key so existing installations still open; new configs and CLI context no longer include it. Restart desktop hosts to inherit the new environment.
+When upgrading, rename the host environment variable to `TASKIX_LANG`, remove `TASKIX_LANGUAGE`, and remove `[documents].language` from taskix configuration. The config loader tolerates and ignores that legacy key so existing installations still open; new configs and CLI context no longer include it. Restart desktop hosts to inherit the new environment.
 
 ### Obsidian plugin setup
 
