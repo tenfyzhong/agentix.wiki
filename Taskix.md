@@ -353,6 +353,10 @@ Source checkouts and `taskix-*` release archives include `completions/taskix.bas
 
 ## Configuration
 
+Use `agentix env` or `taskix env` to generate shell exports from a configuration
+`[environment]` table. Shell detection follows the actual caller; fish output uses
+`set -Ux`. See [Environment export](Environment-Export) for setup and examples.
+
 Task boards require an existing Obsidian 1.14 or newer vault with native Bases enabled for rendered boards, task queries, and wikilink navigation. See [Obsidian plugin setup](#obsidian-plugin-setup).
 
 ```sh
