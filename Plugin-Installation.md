@@ -225,6 +225,17 @@ and does not refresh caches or change host registrations.
 
 ### Release packaging
 
+Maintainers can invoke the repository's `release-version` skill with an explicit
+version (for example `$release-version 0.8.1`). It updates main, prepares and checks
+a version-only release PR, waits for CI, squash-merges the checked head, then
+creates and pushes an annotated tag at the squash commit. A release request
+without a version must ask for one before making changes.
+
+For same-repository `release/X.Y.Z` PRs, the Tests workflow verifies that the
+entire diff exactly matches the base version-preparation output before skipping
+its test jobs. Version checks and formatting/Clippy remain active. Code or
+dependency changes, ordinary PRs, main pushes and manual runs still run tests.
+
 Development uses the most recent release number with build metadata, for example
 `0.8.0+dev`. It does not reserve the next release number. Development CLI builds
 append the commit (`0.8.0+dev.<sha>`) and `.dirty` when appropriate. Build metadata
