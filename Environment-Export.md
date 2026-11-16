@@ -96,6 +96,10 @@ this key during loading and shell export; an inherited global value (including
 an empty value) remains unchanged. Configure it in the host environment, not in
 `agentix.env` or `taskix.env`.
 
+Logging is configured only through `[logging].level` in each application's
+`config.toml`. `RUST_LOG` in application env files is ignored during loading and
+export. An inherited `RUST_LOG` does not override either application's logger.
+
 ## Migration
 
 Move entries out of the old TOML `[environment]` table into the matching env

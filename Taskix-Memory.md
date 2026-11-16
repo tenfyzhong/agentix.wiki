@@ -147,7 +147,7 @@ max_files = 7
 ```
 
 File logging is disabled by default. Parent directories are created automatically.
-`RUST_LOG` overrides the configured filter. Rotation accepts `never`, `minutely`,
+In unreleased builds, `[logging].level` always supplies the filter; `RUST_LOG` is ignored. Rotation accepts `never`, `minutely`,
 `hourly` or `daily`; rotated filenames append a UTC timestamp. `max_files`
 limits retained rotated files, not their size; `never` leaves one unbounded file.
 Normal CLI commands do not initialize logging.

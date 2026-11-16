@@ -233,10 +233,10 @@ At channel startup, Agentix registers Telegram's primary commands in the order `
 Run in the foreground:
 
 ```sh
-RUST_LOG=agentix=info agentix serve
+agentix serve
 ```
 
-Without `RUST_LOG`, `[logging].level` supplies the tracing filter. `[logging.file]` can enable a second, ANSI-free destination with a Home-relative path, `never`, `minutely`, `hourly`, or `daily` rotation, and a positive `max_files` retention count. Agentix creates the parent directory before initializing the appender. Both stderr and file logs use the computer's local RFC 3339 time.
+In unreleased builds, `[logging].level` supplies the tracing filter and `RUST_LOG` is ignored. `[logging.file]` can enable a second, ANSI-free destination with a Home-relative path, `never`, `minutely`, `hourly`, or `daily` rotation, and a positive `max_files` retention count. Agentix creates the parent directory before initializing the appender. Both stderr and file logs use the computer's local RFC 3339 time.
 
 Use the operating system's user service manager for production. Run the process as the same user that owns the coding-agent session files and Codex socket. Restrict the configuration file containing credentials to that user.
 
@@ -269,7 +269,8 @@ agentix client call thread/loaded/list --params '{"limit":10}' | jq
 agentix client call thread/queue/list --params '{"threadId":"019...","limit":100}' | jq
 agentix client claim --ttl-minutes 10
 agentix client call agentix/clients
-RUST_LOG=agentix=debug agentix serve
+# Set level = "agentix=debug" in [logging] in config.toml, then restart.
+agentix serve
 ```
 
 `agentix client sessions` works with every configured backend and emits a normalized JSON page. `agentix client call` is Codex-specific and asks `serve` to send the supplied JSON parameters over its existing app-server connection. Diagnostic JSON is written to stdout and tracing output to stderr. If `serve` is unavailable, the client reports that it could not connect to the configured Agentix control endpoint.
