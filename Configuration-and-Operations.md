@@ -323,3 +323,10 @@ with `make plugin HOSTS=antigravity` and keep the original terminal running in
 tmux, rmux or Rex. Custom bridge storage requires exporting
 `AGENTIX_ANTIGRAVITY_DATA_DIR` in that terminal. See
 [Antigravity](https://github.com/tenfyzhong/agentix/wiki/Antigravity).
+
+## Optional pass credentials
+
+Memory accepts `api_key_pass` directly, or `api_key_env` with a matching `_PASS`
+entry in `taskix.env`. Plugins accept `TASKIX_DECISION_API_KEY_PASS`. Configure
+GPG/pinentry for the service user first; otherwise use a direct API key.
+See [pass setup and precedence](Pass-Secrets).

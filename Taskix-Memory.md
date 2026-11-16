@@ -851,3 +851,10 @@ when editing continues. Reopening a Memory note checks it again. The restoration
 warning and errors remain visible; only the native English automatic-merge notice
 for verified Taskix-generated notes is filtered. See [Taskix](Taskix#pending-taskix-sync-editing-changes-unreleased)
 for synchronization timing, restart recovery and notification scope.
+
+## Optional pass credentials
+
+Memory accepts `api_key_pass` directly, or `api_key_env` with a matching `_PASS`
+entry in `taskix.env`. Plugins accept `TASKIX_DECISION_API_KEY_PASS`. Configure
+GPG/pinentry for the service user first; otherwise use a direct API key.
+See [pass setup and precedence](Pass-Secrets).
