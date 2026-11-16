@@ -228,3 +228,7 @@ back to SQLite after five idle seconds in the unreleased version. An empty,
 null, or removed property clears it. Invalid labels, stale revisions, and type
 changes on terminal Issues are rejected while preserving the saved note.
 Reopen terminal Issues first. Install the matching CLI and reload Taskix Sync.
+
+## Local environment defaults
+
+The CLI and Taskix Manager load `~/.config/taskix/taskix.env` automatically; inherited variables override file defaults. Resident plugins cache the file until restarted. See [Local environment files](https://github.com/tenfyzhong/agentix/wiki/Environment-Export) for syntax and migration.

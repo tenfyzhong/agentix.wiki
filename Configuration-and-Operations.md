@@ -2,9 +2,11 @@
 
 ## Configuration
 
-Use `agentix env` or `taskix env` to generate shell exports from a configuration
-`[environment]` table. Shell detection follows the actual caller; fish output uses
-`set -Ux`. See [Environment export](Environment-Export) for setup and examples.
+Agentix and Taskix automatically load `agentix.env` and `taskix.env` beside their
+TOML configurations. Plugins cache these files per process without changing the
+host environment. Optional `agentix env` / `taskix env` exports use the same files;
+fish output uses `set -Ux`. See [Local environment files](https://github.com/tenfyzhong/agentix/wiki/Environment-Export) for
+setup, precedence and migration from `[environment]`.
 
 Copy `config/agentix.example.toml` to `$HOME/.config/agentix/config.toml` and enable one or more named backend tables: `[agent.codex]`, `[agent.pi]`, `[agent.omp]`, `[agent.claude]`, `[agent.opencode]`, `[agent.antigravity]`. The table name selects the backend, so omit its `kind` field. This is the default path when `--config` is omitted. The required `[channel].kind` field selects exactly one active IM transport: `telegram`, `feishu`, or `slack`. Its matching `[channel.telegram]`, `[channel.feishu]`, or `[channel.slack]` table must exist. Any channel may start with an empty owner list so its one-time claim flow can initialize the allowlist. Inactive nested channel tables may remain in the file, but Agentix does not validate their owner lists, read their credentials, or start their adapters.
 

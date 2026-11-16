@@ -483,3 +483,7 @@ Restart agy after installation. Native hooks stage explicit user turns and visib
 original conversation identity, executor and lease. User cancellation and MCP
 shutdown release ownership. See [Antigravity](https://github.com/tenfyzhong/agentix/wiki/Antigravity)
 for prerequisites, installation, configuration and acceptance boundaries.
+
+## Local environment defaults
+
+The CLI and Taskix Manager load `~/.config/taskix/taskix.env` automatically; inherited variables override file defaults. Resident plugins cache the file until restarted. See [Local environment files](https://github.com/tenfyzhong/agentix/wiki/Environment-Export) for syntax and migration.
