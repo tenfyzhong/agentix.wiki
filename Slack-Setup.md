@@ -59,6 +59,12 @@ owner_user_ids = ["U0123456789"]
 
 `slack_cli_path` must be an absolute path to an executable, not a directory, shell alias, command with arguments, or `~/…` path. On Windows, use a TOML literal string such as `slack_cli_path = 'C:\Tools\slack.exe'`. Omit this option when the CLI is already on PATH. An explicitly configured path takes precedence.
 
+After configuring and verifying pinentry, you may replace `bot_token` and
+`app_token` with `bot_token_pass = "agentix/slack/bot-token"` and
+`app_token_pass = "agentix/slack/app-token"`. Omit or empty each corresponding
+direct token; configuring both sources is an error. Without working pinentry,
+retain the direct token settings. See [pass credentials](Pass-Secrets).
+
 With Slack selected and `app_id` configured, each Slack adapter startup attempts synchronization. For compatibility with older configurations, omitting `app_id` logs a warning and skips synchronization while keeping Socket Mode available. The workspace ID comes from the bot token's `auth.test` response and needs no separate setting. Selecting Telegram or Feishu does not start the Slack adapter or update its manifest, even if Slack settings remain in the file.
 
 To initialize the owner list later, set `owner_user_ids = []`, start the service, and run `agentix client claim` locally. At startup, an empty owner list registers only `/claim` from Agentix and removes its normal command menu. Send `/claim <code>` in the bot's private conversation, without a leading space. After saving the Slack member ID, the adapter removes `/claim` and registers the normal commands, including `/sessions`, without a service restart. Claims sent in channels are ignored. Use a dedicated app: the unclaimed phase replaces the entire app slash-command list with `/claim`, while preserving other manifest settings.
