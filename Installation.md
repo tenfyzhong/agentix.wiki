@@ -53,6 +53,17 @@ make release
 
 The binaries are written to `target/release/agentix` and `target/release/taskix` (`.exe` on Windows).
 
+To build and install both local CLIs through Homebrew, run `make update VERSION=local`.
+The local Cellar version matches each binary's `-V` output, such as
+`0.8.2+dev.21839dcd319f`, including `.dirty` when present. This requires the tap's
+CLI-version local installer. `PROFILE=debug` selects a debug build; release is the
+default. Each CLI version has one installed profile. Updating the same version
+replaces its keg when binary/resource content or profile changes; unchanged
+snapshots are reused. `make switch VERSION=local PROFILE=release` selects an
+already installed release build, including legacy local versions. Services are
+not restarted automatically.
+
+
 ### Terminal multiplexer (optional)
 
 Install and start rmux, tmux, or Rex before Agentix to create new agent sessions from Telegram, Feishu, or Slack. The default `multiplexer.kind = "auto"` selects a responding rmux service first, then tmux, then local Rex. Explicit `rmux` verifies the native protocol; explicit `tmux` accepts a responding compatible interface. Explicit `rex` requires a local Rex server. Only a detected backend exposes its `/rmux`, `/tmux`, or `/rex` command; no terminal command appears when no backend is available. Restart Agentix to refresh detection. Creating a session, window, or split first previews its directory. Confirm with `Create` to open an empty shell pane, then choose a configured agent to launch in it. Existing idle panes also offer `Run agent`. The directory is inferred from the attached agent or target terminal, falling back to the current user’s HOME. `Choose directory` supports browsing and entering a path for this creation only; no task board is required. A multiplexer is optional for connecting to existing Codex sessions.
