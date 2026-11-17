@@ -929,6 +929,10 @@ Upgrade Taskix, Agentix, and the host plugins together. Restart hosts and Agenti
 
 ## Merge duplicate Projects (development builds)
 
+Schema 27 creates the merge journal and Git remote lookup index when upgrading
+existing databases, including schema 26 installations. Upgrade Agentix and Taskix
+together; opening the database with the updated CLI applies this migration automatically.
+
 Use `taskix project merge PROJECT_A PROJECT_B` to combine existing
 records with the same nonblank Git origin URL. Both origins must match exactly,
 and at least one stored local root must still be a Git repository with that
