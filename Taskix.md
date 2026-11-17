@@ -941,8 +941,12 @@ canonical name is a conflict. Jobs, Tasks, Plans, Issues, Milestones, associatio
 and active Task leases retain their identities. Incoming daily sequences are
 reallocated to avoid filename collisions. Custom files are copied before old
 folders are removed; different custom files at the same destination reject the
-merge. Generated project boards and Bases are rebuilt. Existing Taskix Memory
-records are held in a separate database and are not reassigned by this command.
+merge. Generated project boards and Bases are rebuilt. Project Memory records, evidence, source receipts and queued work migrate too,
+preserving IDs and immutable historical versions. Overlapping active facts are
+retained as conflicts for review. Search indexes are refreshed; embeddings are
+rebuilt by the Memory service. Migration also works when that service is stopped
+or disabled. Durable ownership mappings let `taskix sync` resume interrupted
+Memory migration and refresh the retained Project’s notes.
 
 In Obsidian, right-click a managed Project folder or its Board, choose **Merge
 project**, select a same-origin duplicate, then choose **Merge**. The dialog
