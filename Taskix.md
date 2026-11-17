@@ -925,3 +925,30 @@ taskix project check --path /private/tmp/demo --json
 The result contains `tracking.enabled`, `tracking.matched_rule`, and `tracking.matched_path`. Excluded workspaces skip automatic registration, routing, discussion staging, conversation capture, and task memory injection. Explicit registration and management commands remain available. Existing records are preserved; archive historical projects separately after closing their Issues and Jobs. Existing Task lease renewal and cleanup remain available.
 
 Upgrade Taskix, Agentix, and the host plugins together. Restart hosts and Agentix after changing the policy. Removing a rule restores future automatic capture without backfilling excluded conversations.
+
+
+## Merge duplicate Projects (development builds)
+
+Use `taskix project merge PROJECT_ID --source DUPLICATE_ID` to combine existing
+records with the same nonblank Git origin URL. Both origins must match exactly,
+and at least one stored local root must still be a Git repository with that
+origin. The most recently recorded valid repository root wins. Project lookup
+and registration use origin before path, preventing new duplicates after moves.
+
+The merge prefers the Project without an allocated numeric suffix and removes
+that suffix from the retained folder name. An unrelated Project occupying the
+canonical name is a conflict. Jobs, Tasks, Plans, Issues, Milestones, associations
+and active Task leases retain their identities. Incoming daily sequences are
+reallocated to avoid filename collisions. Custom files are copied before old
+folders are removed; different custom files at the same destination reject the
+merge. Generated project boards and Bases are rebuilt. Existing Taskix Memory
+records are held in a separate database and are not reassigned by this command.
+
+In Obsidian, right-click a managed Project folder or its Board, choose **Merge
+project**, select a same-origin duplicate, then choose **Merge**. The dialog
+checks both Project revisions; copied Boards cannot initiate a merge. CLI callers
+can provide `--expect-revision`, `--source-revision` and `--idempotency-key`.
+If publication reports `projection_pending`, resolve its filesystem conflict and
+run `taskix sync`; the durable migration journal resumes before old folders are
+cleaned. Review custom links that explicitly reference old folder or renamed
+numbered filenames.
