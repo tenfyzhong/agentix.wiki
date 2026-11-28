@@ -15,7 +15,7 @@ Before the lifecycle write, the packaged `discussion.mjs` helper classifies pend
 The built-in providers are `typesafe` (Jev), `openai`, and `google` (Gemini).
 Gemini requires a Taskix Manager build that includes the Gemini adapter.
 See [Decision Providers](Decision-Providers) for configuration examples and
-legacy compatibility.
+migration instructions.
 
 The decision service can classify each user prompt in the host before the coding agent runs. It is
 opt-in; the existing Agent-driven workflow remains the default. Set these
@@ -132,9 +132,7 @@ the host to replace previously loaded delegation instructions.
 
 ## Optional decision statistics
 
-The neutral variables are aliases for the existing metrics capability, not a new
-database. They take priority over `TASKIX_JEV_METRICS_ENABLED` and
-`TASKIX_JEV_METRICS_DB`. Collection does not enable decisions or the HTTP exporter.
+Collection is independent of the decision enable switch and the HTTP exporter.
 Metrics v3 adds provider/protocol identity; historical v1/v2 rows map to
 `typesafe` / `typesafe`. Readers support all three versions without migration;
 writes migrate atomically and preserve labels. Upgrade CLI, plugin and memory
