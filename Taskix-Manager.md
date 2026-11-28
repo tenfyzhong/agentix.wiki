@@ -25,7 +25,6 @@ variables in the environment inherited by the host and its hook subprocesses:
 set -gx TASKIX_DECISION_ENABLED true
 set -gx TASKIX_DECISION_PROVIDER typesafe
 set -gx TASKIX_DECISION_PROTOCOL typesafe
-set -gx TASKIX_DECISION_URL https://api.typesafe.ai/v1/systemone
 set -gx TASKIX_DECISION_API_KEY YOUR_API_KEY
 # Optional:
 set -gx TASKIX_DECISION_MODEL jev-latest
@@ -37,12 +36,12 @@ set -gx TASKIX_DECISION_MIN_CONFIDENCE 0.65
 | `TASKIX_DECISION_ENABLED` | Only `true` or `1` enables routing, case-insensitively. Default: disabled. |
 | `TASKIX_DECISION_PROVIDER` | Provider identity, default `typesafe`. Built-ins are `typesafe`, `openai` and `google`; custom names match `[a-z][a-z0-9_-]{0,63}`. |
 | `TASKIX_DECISION_PROTOCOL` | `typesafe`, `openai_decisions` or `gemini`. Defaults from the built-in provider; required for third parties. Selects serialization, independently of provider identity. |
-| `TASKIX_DECISION_URL` | Full HTTP(S) endpoint without embedded credentials. OpenAI defaults to `https://api.openai.com/v1/decisions`. Google defaults to `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`. Defaults apply to matching built-in pairs. |
+| `TASKIX_DECISION_URL` | Optional full HTTP(S) endpoint override without embedded credentials. Typesafe defaults to `https://api.typesafe.ai/v1/systemone`. OpenAI defaults to `https://api.openai.com/v1/decisions`. Google defaults to `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`. Defaults apply to matching built-in pairs. |
 | `TASKIX_DECISION_API_KEY` | Key sent as `x-goog-api-key` for Gemini or as a Bearer credential for the other protocols. The matching Google and OpenAI built-ins can fall back to `GEMINI_API_KEY` and `OPENAI_API_KEY`, respectively. |
 | `TASKIX_DECISION_MODEL` | Defaults for matching built-in pairs are `jev-latest`, `gpt-6-luna` and `gemini-3.8-flash`, respectively. For a custom Gemini endpoint, use a URL that selects the configured model. |
 | `TASKIX_DECISION_MIN_CONFIDENCE` | Defaults to `0.65`, valid range `0.5`–`1`. Both confidence and selected-option probability must meet it; the winning probability must also exceed the runner-up by at least `0.2`. |
 
-Disabled routing, blank URL/key, or invalid configuration uses the original
+Disabled routing or incomplete or invalid configuration uses the original
 workflow without a decision service request. Network/HTTP/JSON errors, an eight-second routing
 deadline shared by prompt preparation (including hook heartbeat, context and transcript reads),
 candidate lookup and HTTP/body reading, low confidence, conflicting options, missing context, or stale selected
