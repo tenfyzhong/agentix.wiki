@@ -83,14 +83,14 @@ Only `taskix serve` performs this lookup; ordinary commands, diagnostics and
 configuration reload do not. Windows uses the environment supplied by its
 launcher and does not invoke a Unix login shell.
 
-Memory model, embedding and triage HTTP clients read `http_proxy`/`HTTP_PROXY`,
+Memory model and embedding HTTP clients read `http_proxy`/`HTTP_PROXY`,
 `https_proxy`/`HTTPS_PROXY`, and `NO_PROXY`/`no_proxy` from this environment. There is no
 TOML proxy setting. Ordinary Taskix downloads use the inherited process environment.
 See [outbound proxies](https://github.com/tenfyzhong/agentix/wiki/Configuration-and-Operations#outbound-proxies-from-the-environment)
 for examples and bypass rules. Restart the service after changing exported variables.
 
 If Fish is your account login shell, export `TASKIX_MEMORY_ENABLED`, service API
-keys, proxy settings and decision service variables in its configuration with `set -gx`, outside `status is-interactive`
+keys and proxy settings in its configuration with `set -gx`, outside `status is-interactive`
 guards. Variables set only in an existing terminal are not available to a new
 login shell started by a service manager. The main agent's subscription is not
 provider authentication. Homebrew formulae can invoke `taskix serve`
@@ -161,75 +161,12 @@ configuration intact.
 
 <a id="optional-jev-extraction-screening"></a>
 
-## Optional decision extraction screening
+## Memory extraction
 
-Screening supports Typesafe/Jev, OpenAI Decisions and third-party services.
-See [Decision Providers](Decision-Providers) for provider/protocol selection,
-connection defaults and compatibility. The protocol, not provider name, selects
-the wire adapter.
-
-The memory service reuses the existing decision service connection, enable and metrics
-environment variables, with an independent memory confidence threshold. There is no
-separate memory triage configuration section. Supply these to the **service
-process**, just as for the host plugin:
-
-| Variable | Behavior |
-| --- | --- |
-| `TASKIX_DECISION_ENABLED` | `true` or `1` enables screening, case-insensitive; otherwise extraction goes directly to the model |
-| `TASKIX_DECISION_PROVIDER` | `typesafe`, `openai`, or a custom service identity |
-| `TASKIX_DECISION_PROTOCOL` | `typesafe` or `openai_decisions`; independent of provider identity |
-| `TASKIX_DECISION_URL` | Full endpoint; defaults only for the matching OpenAI built-in |
-| `TASKIX_DECISION_API_KEY` | Existing Bearer credential |
-| `TASKIX_DECISION_MODEL` | `jev-latest` for Typesafe or `gpt-6-luna` for OpenAI with their matching protocol; required for third parties |
-| `TASKIX_MEMORY_DECISION_MIN_CONFIDENCE` | Memory-only threshold, defaults to `0.75`, range `0.5..1`; never reads or falls back to `TASKIX_DECISION_MIN_CONFIDENCE` |
-| `TASKIX_DECISION_METRICS_ENABLED` | `true` or `1` enables best-effort metrics |
-| `TASKIX_DECISION_METRICS_DB` | Existing metrics database override; otherwise the usual XDG state path |
-
-Legacy `TASKIX_JEV_*` and `TASKIX_MEMORY_JEV_MIN_CONFIDENCE` remain fallbacks for
-Typesafe with its matching protocol. New configuration takes priority; old
-credentials never leak into other providers. Metrics aliases remain shared and
-use the existing database, upgraded transactionally to v3.
-
-Missing or invalid decision service settings bypass screening without blocking extraction.
-Changing a service process's environment requires restarting it. On macOS/Linux,
-the restart reads a fresh login-shell snapshot; `taskix reload` updates only the
-configuration. Changing a shell or the main agent's environment does not update
-an already running service.
-
-Each extraction work item is screened before repository tools or the extraction
-model run. The decision service receives the full source snapshot and the current chunk; source
-text is treated as data. Only a valid `skip` with confidence and selected
-probability at least the configured threshold and a margin of at least `0.2`
-suppresses the model call. `extract` continues normally. Uncertain, malformed,
-low-confidence or small-margin answers, HTTP errors and the eight-second deadline
-all use model extraction. Requests
-above 30,000 UTF-8 bytes bypass the decision service without truncating decision context; responses
-are capped at 1 MiB. Consolidation, repository reviews and queries are not gated.
-Screening concurrency is bounded by the existing worker pool.
-
-The screening question distinguishes memory value from task progress. Pure CI
-updates, delivery receipts, routine operations, injected execution boilerplate,
-raw tool output and repository-visible implementation descriptions may be skipped.
-Substantive choices, rationale, external limits, incidents and measurements remain
-eligible even inside progress updates. The current chunk is the decision target;
-other source messages only resolve context. Unresolved approvals or missing
-incident evidence remain eligible for conservative extraction.
-
-Skipping finishes that extraction item with zero candidates. Its source remains
-stored, and its decision is visible in the work audit. Lease and source-revision
-checks prevent an old screening result from completing superseded work. This
-classifier can still make semantic mistakes; score thresholds are not an
-accuracy guarantee. No observation-only mode is enabled implicitly.
-
-`taskix routing metrics report` adds the `memory_triage` request and question
-category, plus counts of skip, extract and fallback decisions. `--details`,
-`--json` and `routing metrics list` retain confidence, score gates and fallback
-reasons. Counts are per work-item evaluation, including retries and chunks, not
-unique turns. `accepted` means the classifier result passed validation; both
-skip and extract can be accepted. It does not mean a memory was created or that
-a fenced work completion succeeded. Disabled or misconfigured decision services produce no decision
-metric, matching host behavior. Metrics failures never change extraction;
-metrics contain identifiers and scores, not conversation text or credentials.
+Since Taskix 0.8.3, queued memory sources go directly to the configured
+extraction model. [Decision Providers](Decision-Providers) configures the host
+plugin's task decisions. Historical screening observations may still appear
+in a decision metrics database.
 
 ## Models and embeddings
 
@@ -245,7 +182,7 @@ backfill when opening an older database. Neighbor lookup returns summaries;
 message bodies are read separately when needed.
 
 `[memory.agent].extraction_debounce_ms` defaults to `1000` (range `0..60000`);
-zero disables the wait. Claimed extraction waits before decision service calls or model execution
+zero disables the wait. Claimed extraction waits before model execution
 so rapid revisions can supersede it without paying for a request. Every source
 snapshot remains durable. Lease validity is checked approximately every 200 ms;
 superseded or expired work drops its running model/tool future. Provider-side

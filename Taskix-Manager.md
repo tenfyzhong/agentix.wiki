@@ -12,11 +12,10 @@ Before the lifecycle write, the packaged `discussion.mjs` helper classifies pend
 
 ## Optional decision routing
 
-Provider identity is separate from protocol. Built-ins are `typesafe` (Jev model)
-and `openai`; third parties can select either `typesafe` or `openai_decisions`
-using `TASKIX_DECISION_PROTOCOL`. See [Decision Providers](Decision-Providers)
-for complete configuration, OpenAI/third-party examples and legacy compatibility.
-
+The built-in providers are `typesafe` (Jev), `openai`, and `google` (Gemini).
+Gemini requires a Taskix Manager build that includes the Gemini adapter.
+See [Decision Providers](Decision-Providers) for configuration examples and
+legacy compatibility.
 
 The decision service can classify each user prompt in the host before the coding agent runs. It is
 opt-in; the existing Agent-driven workflow remains the default. Set these
@@ -36,11 +35,11 @@ set -gx TASKIX_DECISION_MIN_CONFIDENCE 0.65
 | Variable | Behavior |
 | --- | --- |
 | `TASKIX_DECISION_ENABLED` | Only `true` or `1` enables routing, case-insensitively. Default: disabled. |
-| `TASKIX_DECISION_PROVIDER` | Service identity, default `typesafe`; supports `openai` and custom names. |
-| `TASKIX_DECISION_PROTOCOL` | `typesafe` or `openai_decisions`; required for third parties, defaults from built-ins. |
-| `TASKIX_DECISION_URL` | Full HTTP(S) endpoint; required for Typesafe and third parties. OpenAI defaults to `https://api.openai.com/v1/decisions`. |
-| `TASKIX_DECISION_API_KEY` | Bearer credential; only the matching OpenAI built-in may fall back to `OPENAI_API_KEY`. |
-| `TASKIX_DECISION_MODEL` | Defaults to `jev-latest` for Typesafe or `gpt-6-luna` for OpenAI with their matching protocols; required for third parties. |
+| `TASKIX_DECISION_PROVIDER` | Provider identity, default `typesafe`. Built-ins are `typesafe`, `openai` and `google`; custom names match `[a-z][a-z0-9_-]{0,63}`. |
+| `TASKIX_DECISION_PROTOCOL` | `typesafe`, `openai_decisions` or `gemini`. Defaults from the built-in provider; required for third parties. Selects serialization, independently of provider identity. |
+| `TASKIX_DECISION_URL` | Full HTTP(S) endpoint without embedded credentials. OpenAI defaults to `https://api.openai.com/v1/decisions`. Google defaults to `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`. Defaults apply to matching built-in pairs. |
+| `TASKIX_DECISION_API_KEY` | Key sent as `x-goog-api-key` for Gemini or as a Bearer credential for the other protocols. The matching Google and OpenAI built-ins can fall back to `GEMINI_API_KEY` and `OPENAI_API_KEY`, respectively. |
+| `TASKIX_DECISION_MODEL` | Defaults for matching built-in pairs are `jev-latest`, `gpt-6-luna` and `gemini-3.8-flash`, respectively. For a custom Gemini endpoint, use a URL that selects the configured model. |
 | `TASKIX_DECISION_MIN_CONFIDENCE` | Defaults to `0.65`, valid range `0.5`–`1`. Both confidence and selected-option probability must meet it; the winning probability must also exceed the runner-up by at least `0.2`. |
 
 Disabled routing, blank URL/key, or invalid configuration uses the original
