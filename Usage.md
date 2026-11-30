@@ -17,7 +17,7 @@ In a group, mention the bot outside a session topic. Authorized users can reply 
 Command availability depends on the channel and the conversation's current attachment state. The channel rules below apply to the unreleased topic-enabled version.
 
 - `/help` — show the commands currently available. Inside a session topic, this lists session commands and enabled Project commands.
-- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location. In the parent Feishu or Slack chat, choose **Create topic** if needed, then **Open topic**. For listed sessions that already have a name and a topic in this chat, Agentix checks the root card title and corrects it in place in the background while the picker remains available. In a flat chat, choose **Attach**.
+- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location. In the parent Feishu or Slack chat, choose **Create topic** if needed, then **Open topic**. The topic's root card shows only the session title once a name is available. For listed sessions with a name and an existing topic in this chat, Agentix checks the root card title and corrects it in place in the background while the picker remains available. In a flat chat, choose **Attach**.
 - `/rmux` or `/tmux` (selected by configuration) — browse terminal sessions, windows, and panes, or create a workspace and launch the selected agent
 - `/attach <session-id>` (flat chats) — attach the conversation to a running session
 - `/current` (Telegram) — show the attached session and running turn
