@@ -279,7 +279,7 @@ To disable completion notices for unattached sessions, add this to `config.toml`
 background_turns = false
 ```
 
-The default is `true`. Disabling notifications also stops automatic background turn polling and full-content reads. When no sessions need exit/resume monitoring, automatic session discovery stops too. Existing attached or draining turn cards still complete, using replacement cards when an update is uncertain; attached-session exit/resume monitoring remains active. Both completion deduplication caches keep only the latest completed turn per session, with recipient tracking for that turn, so records do not accumulate for every completed turn.
+The default is `true`. Disabling notifications also stops automatic background turn polling and full-content reads. With managed Codex, Agentix still monitors exits and resumes for attached sessions and existing topics. Automatic session discovery stops when there are no sessions to monitor. Existing attached or draining turn cards still complete, using replacement cards when an update is uncertain. Both completion deduplication caches keep only the latest completed turn per session, with recipient tracking for that turn, so records do not accumulate for every completed turn.
 
 ## IM task boards
 
