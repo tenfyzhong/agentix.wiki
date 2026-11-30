@@ -57,7 +57,7 @@ Exported `http_proxy`/`HTTP_PROXY` and `https_proxy`/`HTTPS_PROXY` apply to Slac
 - Send `/sessions` (or `/agentix /sessions`), open the session topic, and type your prompt inside it.
 - In a channel, mention the bot: `@Agentix /sessions` opens the picker. Only configured owners can operate it.
 - Use `/agentix /help` to see commands. The text after `/agentix` is passed unchanged as an Agentix command or prompt.
-- Use **Open topic** in `/sessions` to find the session thread. Reply there to submit input. Type Agentix commands in a thread as message text. Opening a topic leaves existing control with its current chat. Select **Take control** when prompted to move control.
+- Use **Create topic** in `/sessions` when a session needs a thread, then select **Open topic** on the same card. Reply there to submit input. Type Agentix commands in the thread as message text. `/help` there shows session commands and enabled Project commands. Opening a topic leaves existing control with its current chat. Select **Take control** when prompted to move control.
 - Approval and plan-input buttons use the same single-use action tokens as other channels. Consumed controls are removed and the result is shown in place.
 - Create an Issue with `@Agentix /issue new -title "Investigate failure" Details` or `/issue new -title "Investigate failure" Details`. Use explicit Issue edit controls to revise requirements; editing the source message does not modify the Issue.
 

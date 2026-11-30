@@ -108,7 +108,7 @@ Slack rejects `/rename` and `/status` as app command names, so only these comman
 
 Slack's native command list belongs to the entire app and does not change with a particular conversation's session attachment. The core engine checks the context for commands that require an attached session; the command reference inside the conversation still reflects its current state. In a session thread, mention the bot to send a slash-prefixed command as regular message text. Owners can send ordinary prompts directly.
 
-After initial setup, look for `Slack slash commands synchronized` in the logs. Run `/sessions`, select **Open topic** in the topic-enabled version, and send a prompt inside that thread. After a restart with no menu changes, the log's `changed` field should be `false`.
+After initial setup, look for `Slack slash commands synchronized` in the logs. Run `/sessions`. In the topic-enabled version, select **Create topic** if shown, then use **Open topic** to reach the thread and send a prompt. After a restart with no menu changes, the log's `changed` field should be `false`.
 
 ## 6. Troubleshooting
 

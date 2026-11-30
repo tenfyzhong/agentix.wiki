@@ -1,6 +1,6 @@
 # Using Agentix
 
-Agentix exposes local coding-agent sessions through Telegram, Feishu, or Slack. Start `agentix serve`, open the configured bot, and use `/sessions` to find a running session. In the unreleased topic-enabled version, select **Open topic** on Feishu or Slack and reply inside that session's topic. On Telegram and in flat chats, select **Attach**.
+Agentix exposes local coding-agent sessions through Telegram, Feishu, or Slack. Start `agentix serve`, open the configured bot, and use `/sessions` to find a running session. In the unreleased topic-enabled version, choose **Create topic** on Feishu or Slack when the session has no topic in this chat. Once the button changes to **Open topic**, select it to jump directly to the session topic and reply there. On Telegram and in flat chats, select **Attach**.
 
 ## Core workflow
 
@@ -10,14 +10,14 @@ Agentix exposes local coding-agent sessions through Telegram, Feishu, or Slack. 
 4. Send ordinary messages to prompt the attached agent.
 5. Use `/current`, `/history`, and `/queue` inside the session, or `/stop` to interrupt its turn. Use `/detach` in flat chats.
 
-In a group, mention the bot outside a session topic. Authorized users can reply directly inside a known topic. Feishu needs the `im:message.group_msg` permission to receive unmentioned group messages. Opened topics and background notifications share one root per session per chat. Session exit leaves the topic available for reading. Resuming the same session restores it. Starting a session locally lists it in `/sessions` until someone opens it or a notification needs delivery. Direct messages are accepted only from configured owners, except for a valid first-time `/claim <code>` when the selected owner list is empty. Claim attempts in groups are ignored. A coding-agent session can be current in only one IM conversation at a time.
+In a group, mention the bot outside a session topic. Authorized users can reply directly inside a known topic. Feishu needs the `im:message.group_msg` permission to receive unmentioned group messages. **Create topic** and background notifications share one topic per session per chat. Session exit leaves the topic available for reading. Resuming the same session restores it. Starting a session locally makes it available in `/sessions` before a topic exists. Direct messages are accepted only from configured owners, except for a valid first-time `/claim <code>` when the selected owner list is empty. Claim attempts in groups are ignored. A coding-agent session can be current in only one IM conversation at a time.
 
 ## Commands
 
 These commands are available according to the conversation's current attachment state:
 
-- `/help` — show the commands currently available
-- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location; choose **Open topic** or, in a flat chat, **Attach**
+- `/help` — show the commands currently available. Inside a session topic, this lists session commands and enabled Project commands.
+- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location. Choose **Create topic** if needed, then **Open topic**. In a flat chat, choose **Attach**.
 - `/rmux` or `/tmux` (selected by configuration) — browse terminal sessions, windows, and panes, or create a workspace and launch the selected agent
 - `/attach <session-id>` (flat chats) — attach the conversation to a running session
 - `/current` — show the attached session and running turn
@@ -130,7 +130,9 @@ When a turn finishes in a session that is not attached to an IM conversation, Ag
 
 Set `[notifications] background_turns = false` in `config.toml` and restart the service to disable unattached completion notices and background turn polling. With no attached sessions to monitor, automatic session discovery also stops. Attached-session exit/resume monitoring remains active. The setting defaults to `true`; existing attached and draining turn cards continue updating to their final status. When enabled, the engine reads the completed turn by ID so a newer turn cannot replace its content. If history is unavailable, the completion notice still shows its outcome and Attach action.
 
-Slack synchronizes an app-wide slash-command menu through Slack CLI at startup and publishes a contextual command reference in chat. See [initialization](https://github.com/tenfyzhong/agentix/wiki/Slack-Setup). Telegram uses native command menus that change with attachment state. Attachment silently synchronizes native menus without posting command cards to Feishu or Slack; use `/help` to view the available commands. Feishu can present an interactive command card for other menu updates. Contextual commands use a `✌️` marker. `/attach` remains available as typed input, but the normal path is the Attach action returned by `/sessions`. On Feishu, each session has a button immediately after its description: `Attach` for other sessions, or a disabled grey `Attached` button for the current session. The title has no additional attachment marker. Other channels retain their existing button layout and omit disabled actions.
+Slack synchronizes an app-wide slash-command menu through Slack CLI at startup. See [initialization](https://github.com/tenfyzhong/agentix/wiki/Slack-Setup). Telegram uses native command menus that change with attachment state. Attachment silently synchronizes menus. Feishu can present an interactive command card for other menu updates. Contextual commands use a `✌️` marker. Use `/help` to view the commands available in your chat or topic.
+
+In flat chats, the session picker offers **Attach**, and `/attach` is also available as a typed command. In a flat Feishu chat, each session has a button immediately after its description. The current session shows a disabled grey **Attached** button. In Feishu and Slack topic mode, **Create topic** sends the root card and updates the picker in place. The client uses **Open topic** to navigate directly from the picker. The first authorized reply can take control and submit input.
 
 ## Terminal workspaces
 
