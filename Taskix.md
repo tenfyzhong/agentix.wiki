@@ -265,9 +265,9 @@ With task boards enabled, use `/issues [STATUS] [--milestone ID]`, `/issue ID`, 
 
 Start/Continue selects a writable same-Project session. Select an existing session, create a new session through the backend's supported command, or create a workspace through its existing backend/directory picker. Session workspace and attachment epoch are revalidated. An owned Task on another Job prevents starting a different round. Continue reuses the owned Job first; multiple other active rounds require a choice. Dispatch carries the explicit Issue ID and, when continuing, Job ID, with full requirement and acceptance context. Job completion notices keep the Issue ACTIVE and offer Open Issue. Issue acceptance is separate from Job approval.
 
-Controls and pending text replies are scoped to owner, conversation, generation, attachment epoch and revision. `/cancel` clears the pending interaction; stale and duplicate controls do not create extra work. Source-message edits do not update Issues: use the explicit edit controls. Issue review notifications stay in the submitting conversation.
+Controls and pending text replies are scoped to owner, conversation, generation, attachment epoch and revision. `/cancel` clears the pending interaction; stale and duplicate controls do not create extra work. Source-message edits do not update Issues: use the explicit edit controls.
 
-Issue edit/rejection replies share one conversation reply mode with directory selection, Task reasons, session rename and interaction text replies. Starting one replaces the previous mode. Issue submission notifies its bound conversation with acceptance controls. Deleted historical Issues do not block Job notification delivery; cancellation notices prioritize the newest cancellations within the bounded session result.
+Issue edit/rejection replies share one conversation reply mode with directory selection, Task reasons, session rename and interaction text replies. Starting one replaces the previous mode. Issue review notices include acceptance controls for the recipient. They follow [Task update routing](https://github.com/tenfyzhong/agentix/wiki/Taskix#task-update-routing). Deleted historical Issues do not block Job notification delivery; cancellation notices prioritize the newest cancellations within the bounded session result.
 
 ### Upgrade all writers together
 
@@ -692,7 +692,15 @@ Task-board commands use a consistent layout: overview, each entry description im
 
 `/dashboard`, `/board`, `/jobs`, `/tasks` and `/task` retain their existing browsing scope. `/issues`, `/issue` and `/milestones` manage requirements without requiring a writable attachment; execution controls select one separately.
 
-Agentix incrementally consumes SQLite events during its existing runtime tick. WAITING_USER, BLOCKED, FAILED, and Job pending-review, rejection, and completion notifications go only to the matching bound session's conversation. Events without a matching binding are skipped. Agentix atomically writes notifications and its ingestion cursor to its runtime database before sending. Existing taskix consumer cursors are imported once. Up to 32 independent workers deliver the oldest pending notice per conversation, each with a 20-second deadline. Failed sends retry after exponential delays of 1–256 seconds; interrupted deliveries become available when their 60-second leases expire. A slow conversation does not hold the ingestion cursor or another conversation’s delivery. Delivery is at least once: a crash after IM accepts a send but before its local acknowledgment can duplicate the notice. Acknowledged notices are removed, and replaying their event IDs cannot recreate them. CLI-only usage does not require Agentix to run.
+### Task update routing
+
+Agentix sends notifications for Tasks that need user input, are blocked, or have failed. It also notifies you when a Job is ready for review, rejected, or completed, or when an Issue is ready for review.
+
+Agentix checks the session on the event, then the associated Job's latest follow-up session and original session. It uses the first session with a destination. A current IM binding takes priority. When the session is offline, its existing topics can still receive updates. A saved flat-chat binding can also receive updates if the session has no usable topic.
+
+If the update has no session destination, Agentix uses verified private bot chats with currently authorized owners. When the event identifies the requesting IM owner, only that owner's private chats are eligible. Agentix records an event with no eligible destination as consumed.
+
+Agentix atomically writes notifications and its ingestion cursor to its runtime database before sending. Existing taskix consumer cursors are imported once. Up to 32 independent workers deliver the oldest pending notice per conversation, each with a 20-second deadline. Failed sends retry after exponential delays of 1–256 seconds; interrupted deliveries become available when their 60-second leases expire. A slow conversation does not hold the ingestion cursor or another conversation’s delivery. Delivery is at least once: a crash after IM accepts a send but before its local acknowledgment can duplicate the notice. Acknowledged notices are removed, and replaying their event IDs cannot recreate them. CLI-only usage does not require Agentix to run.
 
 ### Event storage maintenance
 
