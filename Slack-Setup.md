@@ -106,9 +106,9 @@ Type `/sessions` in Slack and select the Agentix command. No leading space or `a
 
 Slack rejects `/rename` and `/status` as app command names, so only these commands retain the `agentix-` prefix. `/agentix /rename ...` and `/agentix /status` also work.
 
-Slack's native command list belongs to the entire app and does not change with a particular conversation's session attachment. The core engine checks the context for commands that require an attached session; the command reference inside the conversation still reflects its current state. Use bot mentions in Slack threads, where slash commands are not supported.
+Slack's native command list belongs to the entire app and does not change with a particular conversation's session attachment. The core engine checks the context for commands that require an attached session; the command reference inside the conversation still reflects its current state. In a session thread, mention the bot to send a slash-prefixed command as regular message text. Owners can send ordinary prompts directly.
 
-After initial setup, look for `Slack slash commands synchronized` in the logs. Run `/sessions`, select Attach, and send a prompt. After a restart with no menu changes, the log's `changed` field should be `false`.
+After initial setup, look for `Slack slash commands synchronized` in the logs. Run `/sessions`, select **Open topic** in the topic-enabled version, and send a prompt inside that thread. After a restart with no menu changes, the log's `changed` field should be `false`.
 
 ## 6. Troubleshooting
 

@@ -218,7 +218,7 @@ Send the command to the selected bot in a private chat. Slack initially register
 
 ## Feishu app setup
 
-Create a bot application and configure event delivery through a long connection. Enable message receive events and card action callbacks. Grant the minimum bot scopes needed to read messages and send or edit interactive messages. Reply context requires either `im:message` or `im:message:readonly`; quoting group messages additionally requires `im:message.group_msg`. Add the bot to each intended group.
+Create a bot application and configure event delivery through a long connection. Enable message receive events and card action callbacks. Grant the minimum bot scopes needed to read messages and send or edit interactive messages. Reply context requires either `im:message` or `im:message:readonly`; quoting group messages and receiving replies without a mention inside session topics require `im:message.group_msg`. An owner can mention the bot inside a topic if the app only receives mentions. Add the bot to each intended group.
 
 Agentix requires a mention in groups. The Feishu SDK acknowledges card actions within the callback window before the core executes the action.
 

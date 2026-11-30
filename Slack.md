@@ -12,7 +12,7 @@ Record its App ID and Bot User OAuth Token (`xoxb-…`), then create an App-Leve
 
 Agentix generates slash commands automatically at startup. You do not need to manage a manifest file: the adapter writes one only when an update is needed and removes the temporary project after processing, including failures and graceful cancellation.
 
-The bot scopes are `chat:write`, `commands`, `app_mentions:read`, `im:history`, `channels:history`, and `groups:history`. Channel message subscriptions allow edited message events to be reconciled. Agentix filters ordinary channel text unless it mentions the bot. It does not fetch conversation history or download files.
+The bot scopes are `chat:write`, `commands`, `app_mentions:read`, `im:history`, `channels:history`, and `groups:history`. Channel message subscriptions allow edited message events to be reconciled. In the unreleased topic-enabled version, authorized owners can reply directly in a known session thread. Other channel messages require a bot mention. The bot can consult recent channel history to reconcile an uncertain topic creation.
 
 The internal manifest handling and connection flow follow Slack's [manifest reference](https://docs.slack.dev/reference/app-manifest/) and [Socket Mode guide](https://docs.slack.dev/apis/events-api/using-socket-mode/).
 
@@ -54,10 +54,10 @@ Exported `http_proxy`/`HTTP_PROXY` and `https_proxy`/`HTTPS_PROXY` apply to Slac
 
 ## Use the bot
 
-- Send `/sessions` (or `/agentix /sessions`), choose a session, and type a normal prompt in the bot DM.
-- In a channel, mention the bot: `@Agentix /sessions` or `@Agentix explain this failure`. Only configured owners can operate it.
+- Send `/sessions` (or `/agentix /sessions`), open the session topic, and type your prompt inside it.
+- In a channel, mention the bot: `@Agentix /sessions` opens the picker. Only configured owners can operate it.
 - Use `/agentix /help` to see commands. The text after `/agentix` is passed unchanged as an Agentix command or prompt.
-- In a thread, mention the bot on every message. Each thread has its own attachment, separate from the parent channel and sibling threads. Replies remain in that thread. Slack does not support custom slash commands inside threads; use mentions there.
+- Use **Open topic** in `/sessions` to find the session thread. Reply there to submit input. Type Agentix commands in a thread as message text. Opening a topic leaves existing control with its current chat. Select **Take control** when prompted to move control.
 - Approval and plan-input buttons use the same single-use action tokens as other channels. Consumed controls are removed and the result is shown in place.
 - Create an Issue with `@Agentix /issue new -title "Investigate failure" Details` or `/issue new -title "Investigate failure" Details`. Use explicit Issue edit controls to revise requirements; editing the source message does not modify the Issue.
 
@@ -70,7 +70,7 @@ See [Slack's slash-command documentation](https://docs.slack.dev/interactivity/i
 - `invalid_auth`, `not_authed`, or `token_revoked`: check the bot and app token fields; do not interchange them.
 - `missing_scope`: update the app permissions, reinstall, and verify the app token has `connections:write`.
 - `not_in_channel` or `channel_not_found`: invite the bot to that channel and use its DM conversation rather than a member ID as a destination.
-- No inbound messages: check Socket Mode, event subscriptions, owner IDs, and the app's writable Messages tab. Channel messages must mention the bot.
+- No inbound messages: check Socket Mode, event subscriptions, owner IDs, and the app's writable Messages tab. Mention the bot outside its session threads.
 - New messages are paced at 1.1 seconds per channel, shared across threads. A Slack rate-limit response pauses the affected API method according to `Retry-After`, with a bounded retry count. Socket disconnects reconnect with bounded backoff. Shutdown cancels connection attempts and pending delivery.
 
 Automated tests use local Slack HTTP/WebSocket and Codex services. Workspace installation, granted permissions, and Slack service behavior still require a real-workspace smoke test with your credentials.

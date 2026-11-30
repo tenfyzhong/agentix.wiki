@@ -1,31 +1,31 @@
 # Using Agentix
 
-Agentix exposes local coding-agent sessions through Telegram, Feishu, or Slack. Start `agentix serve`, open the configured bot, and use `/sessions` to find a running session. Select its Attach action, then send ordinary chat messages to prompt the agent.
+Agentix exposes local coding-agent sessions through Telegram, Feishu, or Slack. Start `agentix serve`, open the configured bot, and use `/sessions` to find a running session. In the unreleased topic-enabled version, select **Open topic** on Feishu or Slack and reply inside that session's topic. On Telegram and in flat chats, select **Attach**.
 
 ## Core workflow
 
 1. Start the coding-agent session locally.
 2. Run `agentix serve` with the configured backend and IM channel.
-3. Send `/sessions` to the bot and attach the session you want to control.
+3. Send `/sessions` and open the session you want to control.
 4. Send ordinary messages to prompt the attached agent.
-5. Use `/current`, `/history`, and `/queue` to inspect it, or `/stop` and `/detach` to control the connection.
+5. Use `/current`, `/history`, and `/queue` inside the session, or `/stop` to interrupt its turn. Use `/detach` in flat chats.
 
-In group chats, mention the bot. Direct messages are accepted only from configured owners, except for a valid first-time `/claim <code>` when the selected owner list is empty. Claim attempts in groups are ignored. A coding-agent session can be current in only one IM conversation at a time.
+In a group, mention the bot outside a session topic. Authorized users can reply directly inside a known topic. Feishu needs the `im:message.group_msg` permission to receive unmentioned group messages. Opened topics and background notifications share one root per session per chat. Session exit leaves the topic available for reading. Resuming the same session restores it. Starting a session locally lists it in `/sessions` until someone opens it or a notification needs delivery. Direct messages are accepted only from configured owners, except for a valid first-time `/claim <code>` when the selected owner list is empty. Claim attempts in groups are ignored. A coding-agent session can be current in only one IM conversation at a time.
 
 ## Commands
 
 These commands are available according to the conversation's current attachment state:
 
 - `/help` — show the commands currently available
-- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location; use an item's action to attach it
+- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location; choose **Open topic** or, in a flat chat, **Attach**
 - `/rmux` or `/tmux` (selected by configuration) — browse terminal sessions, windows, and panes, or create a workspace and launch the selected agent
-- `/attach <session-id>` — attach the conversation to a running session
+- `/attach <session-id>` (flat chats) — attach the conversation to a running session
 - `/current` — show the attached session and running turn
 - `/last` — resend the attached session’s latest turn as a new card, preserving reasoning, tool calls, and live controls
 - `/history`, `/history older`, `/history newer` — browse turns with separate user and agent sections
 - `/queue` — inspect a supported follow-up queue, or unresolved delivery receipts for Claude
 - `/stop` — interrupt the current turn when supported (Codex, Pi, OMP, OpenCode)
-- `/detach` — remove the current binding without stopping the coding-agent session
+- `/detach` (flat chats) — remove the current binding without stopping the coding-agent session
 - `/cancel` — leave a pending free-text input flow
 - any other text — start a turn; while a queue-capable agent is active, add a follow-up turn to its Agentix queue; use `/steer <text>` when steering is supported
 
