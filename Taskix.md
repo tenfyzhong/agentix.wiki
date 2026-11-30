@@ -694,7 +694,9 @@ Task-board commands use a consistent layout: overview, each entry description im
 
 ### Task update routing
 
-Agentix sends notifications for Tasks that need user input, are blocked, or have failed. It also notifies you when a Job is ready for review, rejected, or completed, or when an Issue is ready for review.
+Agentix sends **Task update** notifications for Tasks that need user input, are blocked, or have failed. It also sends updates when a Job is ready for review, rejected, or completed, when an Issue is ready for review, and when a Milestone is started, completed, cancelled, or reopened.
+
+Each notification identifies the entity type and title and shows the old and new status on one line, for example `In progress → Blocked`. The reason appears when available. Older events that lack the previous status show only the destination status.
 
 Agentix checks the session on the event, then the associated Job's latest follow-up session and original session. It uses the first session with a destination. A current IM binding takes priority. When the session is offline, its existing topics can still receive updates. A saved flat-chat binding can also receive updates if the session has no usable topic.
 
