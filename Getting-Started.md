@@ -116,9 +116,9 @@ Keep the terminal running and idle, and select the session with `/sessions claud
 ## Basic use
 
 1. Start a coding-agent session locally.
-2. Send `/sessions` to the bot and select the session's **Attach** action.
+2. Send `/sessions` to the bot. In the unreleased topic-enabled version, use the parent chat on Feishu or Slack, choose **Create topic** if needed, then choose **Open topic**. On Telegram and in flat chats, select **Attach**.
 3. Send an ordinary message to prompt the agent and receive its replies in chat.
-4. Use `/last` to bring the latest turn back to the bottom of the chat, `/history` to browse turns, `/stop` to interrupt a writable active turn, and `/detach` to disconnect.
+4. Use `/history` to browse turns and `/stop` to interrupt a writable active turn. On Telegram, `/last` brings the latest turn back to the bottom of the chat. In flat chats, `/detach` disconnects the session.
 5. Send `/help` to see the commands available in the current session, with one command and a one-sentence description per line.
 
 Mention the bot in group chats. If another Codex process owns the session's writer, Agentix attaches read-only; send prompts through that original process.

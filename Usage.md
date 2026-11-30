@@ -6,22 +6,22 @@ Agentix exposes local coding-agent sessions through Telegram, Feishu, or Slack. 
 
 1. Start the coding-agent session locally.
 2. Run `agentix serve` with the configured backend and IM channel.
-3. Send `/sessions` and open the session you want to control.
+3. Send `/sessions` and open the session you want to control. In Feishu and Slack, run it in the parent chat.
 4. Send ordinary messages to prompt the attached agent.
-5. Use `/current`, `/history`, and `/queue` inside the session, or `/stop` to interrupt its turn. Use `/detach` in flat chats.
+5. Use `/history` and `/queue` inside the session, or `/stop` to interrupt its turn. Telegram also offers `/current` and `/last`. Use `/detach` in flat chats.
 
 In a group, mention the bot outside a session topic. Authorized users can reply directly inside a known topic. Feishu needs the `im:message.group_msg` permission to receive unmentioned group messages. **Create topic** and background notifications share one topic per session per chat. Session exit leaves the topic available for reading. Resuming the same session restores it. Starting a session locally makes it available in `/sessions` before a topic exists. Direct messages are accepted only from configured owners, except for a valid first-time `/claim <code>` when the selected owner list is empty. Claim attempts in groups are ignored. A coding-agent session can be current in only one IM conversation at a time.
 
 ## Commands
 
-These commands are available according to the conversation's current attachment state:
+Command availability depends on the channel and the conversation's current attachment state. The channel rules below apply to the unreleased topic-enabled version.
 
 - `/help` — show the commands currently available. Inside a session topic, this lists session commands and enabled Project commands.
-- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location. Choose **Create topic** if needed, then **Open topic**. In a flat chat, choose **Attach**.
+- `/sessions [codex|pi|omp|claude]` — list running sessions with their title, status, workspace, and terminal location. In the parent Feishu or Slack chat, choose **Create topic** if needed, then **Open topic**. In a flat chat, choose **Attach**.
 - `/rmux` or `/tmux` (selected by configuration) — browse terminal sessions, windows, and panes, or create a workspace and launch the selected agent
 - `/attach <session-id>` (flat chats) — attach the conversation to a running session
-- `/current` — show the attached session and running turn
-- `/last` — resend the attached session’s latest turn as a new card, preserving reasoning, tool calls, and live controls
+- `/current` (Telegram) — show the attached session and running turn
+- `/last` (Telegram) — resend the attached session’s latest turn as a new card, preserving reasoning, tool calls, and live controls
 - `/history`, `/history older`, `/history newer` — browse turns with separate user and agent sections
 - `/queue` — inspect a supported follow-up queue, or unresolved delivery receipts for Claude
 - `/stop` — interrupt the current turn when supported (Codex, Pi, OMP, OpenCode)
@@ -122,7 +122,7 @@ Other attachment errors appear in IM with their cause and a new Retry attach but
 
 Agentix creates a turn message immediately with `Working 0s`, edits it at most once every five seconds on Telegram (once per second on Feishu and every two seconds on Slack) while the turn runs, and preserves its Stop action. Completion, interruption, or failure leaves the final elapsed time in the status line. After an Agentix restart, a restored running turn begins a new locally observed duration because the agent protocol does not expose its original monotonic start time.
 
-Feishu keeps short output in one card, with the existing sections and expansion state. When the rendered content exceeds the card budget, Agentix sends numbered continuation cards instead of truncating it. It prefers section and paragraph boundaries, keeps fitting fenced code blocks together, and closes/reopens oversized code blocks across cards. All actions stay on the first card of a split message; single-card messages keep their inline buttons. Streaming edits reuse existing cards, append continuations as needed, and remove surplus cards if content becomes shorter. Unchanged pages are not resent, and running-duration ticks update only the last page. `/last` also uses capacity-based cards when reposting a long turn.
+Feishu keeps short output in one card, with the existing sections and expansion state. When the rendered content exceeds the card budget, Agentix sends numbered continuation cards instead of truncating it. It prefers section and paragraph boundaries, keeps fitting fenced code blocks together, and closes/reopens oversized code blocks across cards. All actions stay on the first card of a split message; single-card messages keep their inline buttons. Streaming edits reuse existing cards, append continuations as needed, and remove surplus cards if content becomes shorter. Unchanged pages are not resent, and running-duration ticks update only the last page.
 
 Card-group tracking is shared by adapter clones within the running service. It is not persisted across process restart or adapter replacement: old continuation cards can remain alongside a newly recovered group. Multi-card delivery uses separate API calls, so a connection loss or cancellation can leave a partial group. Real Feishu client display and restart recovery of old groups require separate validation.
 
@@ -210,7 +210,7 @@ show_tool_calls = true
 
 Both default to `false`. Run `agentix reload` after changing them. Enabled host-exposed reasoning summaries and tool details appear alongside the final answer and are written into the associated Obsidian Job’s Agent output when the turn ends, including sessions without an IM attachment. This does not change the model’s reasoning level.
 
-`/last` is available in the attached-session submenu, including read-only sessions. It sends one new copy of the latest turn using the same output visibility settings and layout. A writable running turn keeps its latest unsaved output; its Stop button and subsequent updates move to the new card. Completed and read-only turns have no Stop button. Without a writable live turn, Agentix reads the latest saved history and retains available cached process content. This does not change `/history` pagination.
+On Telegram, `/last` is available in the attached-session submenu, including read-only sessions. It sends one new copy of the latest turn using the same output visibility settings and layout. A writable running turn keeps its latest unsaved output; its Stop button and subsequent updates move to the new card. Completed and read-only turns have no Stop button. Without a writable live turn, Agentix reads the latest saved history and retains available cached process content. This does not change `/history` pagination.
 
 In IM messages, consecutive reasoning items share one Reasoning block, and consecutive tool calls share one Tool Call block. Each item keeps its content and order; updates replace that item's content within the group. A change between reasoning, tool calls, and agent output starts a new block. Live turns, Background completion notifications, `/history`, and attach history use the same visibility switches and formatting. This applies to both collapsible cards and Markdown output. In Feishu, the newest process block is expanded while it is being output; once the next visible block appears, the previous process block collapses. Continuing an earlier answer also collapses the active process panel, even when the host reuses its original message ID. Late updates to an older tool only refresh its content. Agent output stays expanded. Older panels remain available to open manually. Panel headers show a right-pointing chevron when collapsed and a downward-pointing chevron when expanded, including after manual toggles. Pi/OMP native history process output requires an updated `agentix-bridge` plugin as well as Agentix; history responses retain the latest 20 process items per turn. Already received items are retained when a draining turn merges that bounded history.
 

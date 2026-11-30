@@ -100,7 +100,7 @@ With rmux or tmux available to Agentix, `/rmux opencode` or `/tmux opencode` ope
 
 ## Supported controls
 
-Send ordinary chat messages for prompts and streamed replies. `/last`, `/history`, `/stop`, `/queue`, `/queue resume`, `/queue clear`, `/new`, `/status`, `/rename`, `/model`, `/compact`, `/diff` and `/skills` use native APIs or the bridge's delivery queue. The session's help shows available controls. Steering, fork and reasoning controls are not exposed.
+Send ordinary chat messages for prompts and streamed replies. `/history`, `/stop`, `/queue`, `/queue resume`, `/queue clear`, `/new`, `/status`, `/rename`, `/model`, `/compact`, `/diff` and `/skills` use native APIs or the bridge's delivery queue. Telegram also offers `/last` to resend the latest turn. The session's help shows available controls. Steering, fork and reasoning controls are not exposed.
 
 An IM model choice updates the native session model. The original TUI still sends its own locally selected model with its next prompt, so select the same model there if you want later terminal prompts to use it.
 
