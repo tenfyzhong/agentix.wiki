@@ -7,7 +7,7 @@ Provider identity, protocol and model are independent: Typesafe is a provider,
 
 ## Configuration
 
-Set Decision variables for `taskix serve` and use matching provider settings in each host. A shared `taskix.env` configures both. Restart the service and affected hosts after changing their environments.
+For builds with TOML runtime settings, configure `[environment.runtime.decisions]` in `config.toml` and restart `taskix serve`. Taskix Manager reads the public settings from the service. Older builds share Decision variables in `taskix.env`. See [runtime settings](Environment-Export).
 
 | Variable | Behavior |
 | --- | --- |

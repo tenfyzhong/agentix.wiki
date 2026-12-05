@@ -109,11 +109,15 @@ Without working pinentry, remove `_PASS` and set the actual API key instead.
 
 ## Plugin decisions
 
-Plugins read `taskix.env` without parsing TOML:
+For builds with TOML runtime settings, configure the entry in `config.toml`.
 
-```dotenv
-TASKIX_DECISION_API_KEY_PASS=taskix/decision
+```toml
+[environment.runtime.decisions]
+api_key_pass = "taskix/decision"
 ```
+
+Older builds accept `TASKIX_DECISION_API_KEY_PASS` in `taskix.env`. The resident
+service resolves the entry and shares the cached credential across requests.
 
 Taskix checks `TASKIX_DECISION_API_KEY` and `TASKIX_DECISION_API_KEY_PASS`
 first. A matching OpenAI provider and protocol can fall back to `OPENAI_API_KEY`
