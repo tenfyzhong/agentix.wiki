@@ -82,7 +82,7 @@ configuration reload do not. Windows uses the environment supplied by its
 launcher and does not invoke a Unix login shell.
 
 Memory model and embedding HTTP clients read `http_proxy`/`HTTP_PROXY`,
-`https_proxy`/`HTTPS_PROXY`, and `NO_PROXY`/`no_proxy` from this environment. The `[proxy]` table supplies `http`, `https` and `no_proxy` defaults. Ordinary Taskix downloads use the inherited process environment.
+`https_proxy`/`HTTPS_PROXY`, and `NO_PROXY`/`no_proxy` from this environment. Ordinary Taskix downloads use the inherited process environment.
 See [outbound proxies](https://github.com/tenfyzhong/agentix/wiki/Configuration-and-Operations#outbound-proxies-from-the-environment)
 for examples and bypass rules. Restart the service after changing exported variables.
 
