@@ -301,10 +301,14 @@ Both hosts fetch the marketplace catalogs from GitHub. Source checkouts contain 
 
 ### Hook failure diagnostics
 
-Failed command hooks exit with code 1 and print the underlying service or
-connection error. Run `taskix status --json` with the same configuration to
-check the service. Hooks also record the event name, session, working directory,
-command words and the available error code in
+When `taskix serve` is unavailable, automatic hooks skip the affected operation
+and the agent continues. Each hook IPC request has a 1.5-second timeout. Later
+hooks can resume Taskix integration when the service is reachable again. Other
+command hook errors, such as invalid event input, still exit with code 1.
+
+Run `taskix status --json` with the same configuration to check the service.
+Command hooks record the event name, session, working directory, command words
+and the available error code in
 `$XDG_STATE_HOME/taskix/hooks.jsonl` or `~/.local/state/taskix/hooks.jsonl`.
 Logs exclude full argument lists, transcripts and environment variables.
 
@@ -368,7 +372,7 @@ Hook commands resolve `CLAUDE_PLUGIN_ROOT` or `PLUGIN_ROOT` inside Node, without
 
 Renewal and expiry apply during both planning and execution. Recovery does not require a Plan yet and never calls start automatically: the agent must repair/review the current Plan and explicitly start before continuing execution. Hooks never create or revise Plans. Registered Plan files are published through taskix, not overwritten directly by agents.
 
-The shared `SessionEnd`, Codex `Interrupt`, and Claude `PostToolUseFailure` hooks request a three-second timeout; other command hooks allow 30 seconds. If shutdown times out or the process is killed, recovery falls back to the 15-minute lease expiry checked by subsequent task operations. Claude additionally applies a session-exit budget (1.5 seconds by default in current versions); a timeout in plugin hooks does not raise that budget. If cleanup needs more time, launch Claude with `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS=3000`. Codex/Claude have no periodic timer, so long tool calls or idle gaps can also expire a lease. Hooks never force task completion.
+The shared `SessionEnd`, Codex `Interrupt`, and Claude `PostToolUseFailure` hooks request a three-second timeout; other command hooks allow 30 seconds. If the service is unreachable during cleanup, shutdown times out, or the process is killed, recovery falls back to the 15-minute lease expiry checked by subsequent task operations. Claude additionally applies a session-exit budget (1.5 seconds by default in current versions); a timeout in plugin hooks does not raise that budget. If cleanup needs more time, launch Claude with `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS=3000`. Codex/Claude have no periodic timer, so long tool calls or idle gaps can also expire a lease. Hooks never force task completion.
 
 Codex emits `Interrupt` when an active main-thread turn is interrupted. The Task becomes system-blocked with reason `session interrupted`, its Plan is preserved, and its old lease token cannot write. Later heartbeats cannot revive that lease. Recover released Task work through its owning Job and a fresh Task claim; Stop never claims additional work. Existing Tasks still require claim and start. To continue in the same thread, claim again, review the Plan, and start; a later SessionStart can also restore eligible Tasks to PLANNING. Released leases no longer prevent Job deletion, though dependency checks still apply.
 
