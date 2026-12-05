@@ -11,7 +11,7 @@ taskix obsidian setup
 taskix sync
 ```
 
-Setup installs the embedded **Taskix Sync** desktop plugin, including its styles, and enables it and Bases. It removes the obsolete `tasknotes` entry from the enabled community-plugin list. Existing TaskNotes files and settings are retained for manual removal or use with personal notes. No download or TaskNotes status configuration is needed; the old `--plugin-dir` option is removed. Changed configuration files are backed up under `.obsidian/taskix-backups/`.
+Setup installs the embedded **Taskix Sync** desktop plugin, including its local IPC client and styles, and enables it and Bases. It removes the obsolete `tasknotes` entry from the enabled community-plugin list. Existing TaskNotes files and settings are retained for manual removal or use with personal notes. No download or TaskNotes status configuration is needed; the old `--plugin-dir` option is removed. Changed configuration files are backed up under `.obsidian/taskix-backups/`.
 
 Enable Obsidian CLI in **Settings → General** for automatic reload. If it is unavailable or reload fails, restart Obsidian. For offline setup, close Obsidian and use `taskix obsidian setup --no-reload`, then reopen it. Allow community plugins in this vault so Taskix Sync can load. Setup leaves that app permission to you. See [automatic setup](https://github.com/tenfyzhong/agentix/wiki/Taskix#obsidian-plugin-setup).
 
@@ -128,13 +128,13 @@ Job archival keeps task notes in `Tasks/`, sets `archived: true`, and adds the `
 
 ## State changes and styling
 
-With Taskix Sync enabled, saved frontmatter `status` edits and native Bases status dragging call taskix. Configure the executable and config file in **Settings → Taskix Sync**, then click **Connect**. The button shows **Checking...** and is disabled during the check. A successful check reports the monitored directory; a failure displays its reason and allows another attempt. The command palette connection check provides the same feedback, while successful automatic startup stays quiet. Initial setup fills absolute paths and preserves user settings on later runs. The plugin is desktop-only and requires Obsidian 1.14 or later.
+With Taskix Sync enabled, saved frontmatter `status` edits and native Bases status dragging call `taskix serve` over local IPC. In **Settings → Taskix Sync**, choose the configuration used by the service or leave it blank for the default, then click **Connect**. The button shows **Checking...** and is disabled during the check. A successful check reports the monitored directory; a failure displays its reason and allows another attempt. The command palette connection check provides the same feedback, while successful automatic startup stays quiet. Initial setup records the absolute configuration path and preserves user settings on later runs. The plugin is desktop-only and requires Obsidian 1.14 or later.
 
 ### Status edits
 
 File events are monitored only inside the configured `documents.directory`, including its subdirectories. Creating, editing, deleting, or renaming notes elsewhere in the vault does not trigger synchronization, even if they contain copied taskix properties . Moving a file into or out of the monitored directory refreshes registered paths. Setting the directory to `.` monitors the whole vault. If the initial connection fails, automatic event handling stays paused until a successful connection check.
 
-| Entity | Requested status | CLI operation |
+| Entity | Requested status | Taskix operation |
 | --- | --- | --- |
 | Task | BLOCKED / WAITING_USER / FAILED / CANCELLED | block / wait / fail / cancel, subject to normal state and lease guards |
 | Task | TODO from FAILED | retry |
@@ -170,11 +170,11 @@ A Job finishing leaves the Issue unchanged. Manual edits never create a Job. The
 
 Status edits debounce for 300 ms and execute serially with expected revision and an idempotency key. Requirement body edits use their bounded import debounce. Registered identity and exact path checks reject copies. Stale revisions refresh the authoritative record. Generated revision changes are treated as publication echoes; newer queued user edits remain protected from older rollback. There is no checkbox parser or legacy source-message synchronization.
 
-A 30-second process timeout is followed by a fresh query of the affected ID because the database may already have committed. A `projection_pending` response means success: the plugin retries `sync --pending` once and reports any remaining document failure without undoing the acknowledged state. If the CLI cannot be reached, a recently confirmed state is restored when available, with an explicit uncertainty notice. If there is no confirmed state, the plugin leaves the file unchanged and reports the failure. Open the note again or reconnect to reconcile it.
+A 30-second IPC timeout is followed by a fresh query of the affected ID because the database may already have committed. A `projection_pending` response means success: the plugin retries `sync --pending` once and reports any remaining document failure without undoing the acknowledged state. If the Taskix service cannot be reached, a recently confirmed state is restored when available, with an explicit uncertainty notice. If there is no confirmed state, the plugin leaves the file unchanged and reports the failure. Open the note again or reconnect to reconcile it.
 
 The plugin starts with `taskix obsidian connection --json`, which reads only configuration. Opening or editing a note queries `taskix obsidian show ID --json` for its authoritative path, status, revision, and managed display properties without exposing leases or authored content. Startup reconciles only open notes; other notes are reconciled when opened, without replaying offline drift as commands. No full-vault scan or full snapshot is needed. The plugin retains at most 128 recently confirmed records for echo suppression and recovery, plus pending edits. The existing full `obsidian snapshot` command remains available for diagnostics.
 
-CLI writes query the affected records and commit a durable document queue with the state change. Only affected notes, Job summaries/dependency graphs, Project metadata and Issue/Milestone documents are synchronized. Job renaming and archival propagate to the associated Task notes. Unchanged content is not replaced, and unrelated Project Boards keep their own sync sequence. Pending publications are processed in batches of 128 and remain recoverable after failure or restart. Automatic recovery uses `sync --pending`; plain `sync` is the full repair/rebuild path. Schema 12 upgrades the per-document registry and schedules one full rebuild.
+The service queries the affected records and commit a durable document queue with the state change. Only affected notes, Job summaries/dependency graphs, Project metadata and Issue/Milestone documents are synchronized. Job renaming and archival propagate to the associated Task notes. Unchanged content is not replaced, and unrelated Project Boards keep their own sync sequence. Pending publications are processed in batches of 128 and remain recoverable after failure or restart. Automatic recovery uses `sync --pending`; plain `sync` is the full repair/rebuild path. Schema 12 upgrades the per-document registry and schedules one full rebuild.
 
 For the unified-service build, run `taskix obsidian setup` with the upgraded binary, start `taskix serve`, and connect Taskix Sync to the same configuration. The configured vault root must match the open vault. Taskix Sync uses local IPC; unloading cancels the plugin’s outstanding waits. State writes return after commit and the service publishes generated documents in the background.
 
