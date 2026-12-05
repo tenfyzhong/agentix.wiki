@@ -112,15 +112,15 @@ Without working pinentry, remove `_PASS` and set the actual API key instead.
 For builds with TOML runtime settings, configure the pass entry in `config.toml`.
 
 ```toml
-[environment.runtime.decisions]
+[decisions]
 api_key_pass = "taskix/decision"
 ```
 
-Set `api_key` in the same table for a direct key. Choose one credential field.
-Protect any configuration file containing a direct key so only the service
-user can read it.
+Choose one credential field. The same table accepts `api_key` for a direct key
+or `api_key_env` to name an environment variable, with the same `_PASS` fallback
+as Memory. Keep files containing direct keys private to the service user.
 
-When both fields are omitted, the env file or inherited environment can supply
+When all three fields are omitted, the env file or inherited environment can supply
 the reference:
 
 ```dotenv

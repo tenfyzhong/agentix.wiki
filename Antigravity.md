@@ -63,7 +63,7 @@ For custom bridge storage, export `AGENTIX_ANTIGRAVITY_DATA_DIR` in the original
 terminal as well. `AGENTIX_CONTROL_ENDPOINT` selects a nondefault Agentix control
 endpoint. IM-created sessions receive these settings from the launcher.
 Taskix's sidecar defaults to `~/.local/share/taskix/antigravity`; its override is
-`TASKIX_ANTIGRAVITY_DATA_DIR`. These stores contain local identity and delivery
+`antigravity.data_dir` in Taskix `config.toml`. These stores contain local identity and delivery
 receipts. Native trajectory files are read without modification.
 
 ## Controls and boundaries

@@ -26,9 +26,11 @@ existing `~/.config/taskix/config.toml` (or the file selected by `TASKIX_CONFIG`
 or `--config`):
 
 ```toml
+[memory]
+enabled = true
+
 [memory.providers.openai]
-api = "responses" # Explicitly required for GPT-6 Astra.
-protocol = "openai"
+protocol = "openai_responses" # Required for GPT-6 Astra.
 base_url = "https://api.openai.com/v1"
 api_key_env = "OPENAI_API_KEY"
 
@@ -47,16 +49,12 @@ Chat Completions receives `reasoning_effort`. This setting applies to extraction
 consolidation, repository review and deep queries. `taskix reload` applies
 changes to new work; running loops retain their configuration snapshot.
 
-Export `TASKIX_MEMORY_ENABLED=true` or `1` to the CLI, agent host and memory
-service. Unset or any other value disables memory. Hooks read this variable
-directly and skip memory CLI calls when disabled; the CLI uses the same rule.
-Provider, embedding, projection and retrieval settings remain in `config.toml`.
-There is no `[memory].enabled` configuration option.
-
-Provide the named provider credential to the **service process**, then run:
+Set `memory.enabled = true` to enable Memory. Taskix Manager reads the
+effective setting from the resident service. Each provider table accepts one of
+`api_key`, `api_key_env`, or `api_key_pass`. When using an environment reference,
+provide the named credential to the service process.
 
 ```sh
-export TASKIX_MEMORY_ENABLED=true
 taskix doctor
 taskix serve
 # From another terminal in a registered project:
@@ -69,7 +67,7 @@ foreground command if desired. Give it an absolute executable/config path and
 configure the required provider credentials. On macOS/Linux, `taskix serve`
 loads a complete exported environment snapshot from the user's account login
 shell using `-lc`, following Agentix's Codex startup approach. Override the shell
-with `TASKIX_LOGIN_SHELL`, an absolute executable path supplied to the service.
+with `shell.login` in `config.toml`, using an absolute executable path.
 The lookup has a three-second deadline. Failure, missing/malformed framing or a
 timeout emits a diagnostic and retains the inherited environment; environment
 values and shell output are not logged. Successful snapshots honor shell `unset`
@@ -84,13 +82,11 @@ configuration reload do not. Windows uses the environment supplied by its
 launcher and does not invoke a Unix login shell.
 
 Memory model and embedding HTTP clients read `http_proxy`/`HTTP_PROXY`,
-`https_proxy`/`HTTPS_PROXY`, and `NO_PROXY`/`no_proxy` from this environment. There is no
-TOML proxy setting. Ordinary Taskix downloads use the inherited process environment.
+`https_proxy`/`HTTPS_PROXY`, and `NO_PROXY`/`no_proxy` from this environment. The `[proxy]` table supplies `http`, `https` and `no_proxy` defaults. Ordinary Taskix downloads use the inherited process environment.
 See [outbound proxies](https://github.com/tenfyzhong/agentix/wiki/Configuration-and-Operations#outbound-proxies-from-the-environment)
 for examples and bypass rules. Restart the service after changing exported variables.
 
-If Fish is your account login shell, export `TASKIX_MEMORY_ENABLED`, service API
-keys and proxy settings in its configuration with `set -gx`, outside `status is-interactive`
+If Fish is your account login shell, export any API key variables and proxy overrides in its configuration with `set -gx`, outside `status is-interactive`
 guards. Variables set only in an existing terminal are not available to a new
 login shell started by a service manager. The main agent's subscription is not
 provider authentication. Homebrew formulae can invoke `taskix serve`
