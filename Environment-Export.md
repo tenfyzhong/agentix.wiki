@@ -11,7 +11,6 @@ Start with [`config/taskix.example.toml`](https://github.com/tenfyzhong/agentix/
 Upgrade Taskix and Taskix Manager before moving existing settings.
 
 ```toml
-[workflow]
 language = "zh-CN"
 
 [shell]
@@ -35,7 +34,9 @@ no_proxy = "127.0.0.1,localhost"
 ```
 
 The `[decisions]` table also accepts `protocol`, `url`, `model`, `min_confidence`
-and `metrics_database`. Use `proxy.http` for HTTP connections. Antigravity hooks and their MCP server use
+and `metrics_database`. `[proxy]` supplies defaults for outgoing Decision and Memory HTTP
+requests. Use `http` and `https` for the corresponding destination schemes and
+`no_proxy` to bypass the proxy for matching destinations. Antigravity hooks and their MCP server use
 the same identity directory from the service. The path accepts an absolute
 location or `~/`. The service sends host preferences over local IPC without
 credentials or proxy URLs.
