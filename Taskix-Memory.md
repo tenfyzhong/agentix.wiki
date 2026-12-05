@@ -12,7 +12,7 @@ external facts. Keep their source attribution and date, and distinguish them
 from claims about current status. A dated historical assertion does not expire
 merely because the event ended; ongoing external conditions may still need expiry.
 
-Memory maintenance runs in **`taskix serve`**, a separate process shipped
+Memory maintenance runs as an optional capability of **`taskix serve`**, shipped
 in the same executable and release as the task board. It uses the same Taskix
 configuration file. The service is available on macOS, Linux and Windows. This delivery does not install or launch a
 background service automatically. The former memory-subcommand service entry
@@ -792,6 +792,6 @@ for synchronization timing, restart recovery and notification scope.
 ## Optional pass credentials
 
 Memory accepts `api_key_pass` directly, or `api_key_env` with a matching `_PASS`
-entry in `taskix.env`. Plugins accept `TASKIX_DECISION_API_KEY_PASS`. Configure
+entry in `taskix.env`. The service accepts `TASKIX_DECISION_API_KEY_PASS` for Decisions. Configure
 GPG/pinentry for the service user first; otherwise use a direct API key.
 See [pass setup and precedence](Pass-Secrets).

@@ -564,40 +564,53 @@ Database removal and file-cleanup records commit in one transaction. File failur
 
 ### Read-only boundary
 
-Issue documents import saved requirement, acceptance criteria and notes. Taskix Sync submits guarded Issue status/Milestone edits and existing Job/Task status edits through the CLI. Invalid edits restore managed properties and preserve authored bodies. Related Jobs are read from shared Base filters, rather than generated checkbox lists.
+Issue documents import saved requirement, acceptance criteria and notes. Taskix Sync submits guarded Issue status/Milestone edits and existing Job/Task status edits through the local Taskix service. Invalid edits restore managed properties and preserve authored bodies. Related Jobs are read from shared Base filters, rather than generated checkbox lists.
 
 Other managed fields remain read-only projections. Existing Base definitions are preserved during incremental synchronization; explicit full synchronization regenerates them. Goal/Notes markers preserve their editable bodies, and custom Job/Task properties survive synchronization. Explicit `job update --goal` replaces a manually edited Goal; Notes remain untouched. Missing/duplicated editable markers fail synchronization instead of dropping content. With the plugin disabled, status edits are local drift and the next projection restores them. Startup reconciliation never replays offline edits as commands. There is no CLI `watch` daemon.
 
-Database commits happen before generated-document updates. A filesystem failure returns success with `projection_pending` so callers do not recreate committed work. `taskix sync` repairs the projection. Output file locks serialize independent CLI processes; temporary-file replacement protects each document. Archival writes the destination and updates managed links before removing the previous generated file. A Plan replacement body is committed with its lease check and retained until projection acknowledges it, so interrupted publication can be retried. Back up the database and document tree together; editable bodies are not recoverable from SQLite alone.
+Database commits queue generated documents for publication. Taskix retries the queue while serving and after a restart. Use `taskix sync --pending` for explicit repair. Output file locks serialize independent CLI processes; temporary-file replacement protects each document. Archival writes the destination and updates managed links before removing the previous generated file. A Plan replacement body is committed with its lease check and retained until projection acknowledges it, so interrupted publication can be retried. Back up the database and document tree together; editable bodies are not recoverable from SQLite alone.
 
 ```sh
-taskix status --json  # Memory and metrics service availability
+taskix status --json  # Taskix and optional capabilities
 taskix doctor --json  # service diagnostics plus Plan/document checks
 taskix sync
 ```
 
-### Service diagnostics
+### Run the Taskix service
 
-`taskix status` and `taskix doctor` replace `taskix memory status` and
-`taskix memory doctor`; update scripts using the old subcommands. Both commands
-work when only metrics is enabled and do not start services or initialize missing
-databases. Existing Memory status/configuration fields remain available.
+For the unified-service development build, run `taskix serve` after initializing
+a vault and database with `taskix init`. The service is required for normal CLI
+commands and the Taskix Manager and Taskix Sync plugins. Use the same
+configuration file in the service and its clients, and upgrade the binary and
+plugins together.
 
-- `enabled` and `online` indicate whether either capability is enabled or reachable.
-- `memory_enabled` and `memory_online` report Memory independently. `--project`
-  still scopes Memory status; metrics availability is service-wide.
-- `metrics` includes `enabled`, `configuration_valid`, `listen`, `endpoint`, and
-  `online`. The probe uses a bounded local HTTP request and checks for Taskix's
-  build metric. Invalid metrics configuration is reported with a sanitized error.
-- `doctor` also checks Memory configuration without a model request and preserves
-  `healthy`, `missing_plans`, and database/projection sequences. `healthy` refers
-  to task document consistency, not service availability; a missing task database
-  reports `healthy: false`. These checks use read-only database access.
+```sh
+taskix serve
+# In another terminal:
+taskix status --json
+taskix doctor --json
+taskix reload
+```
 
-A reachable metrics endpoint does not prove that every collector snapshot is
-current or that remote-write delivery is working. Inspect the component fields
-individually: `online: true` can mean one capability is reachable while the other
-is unavailable. Use `taskix serve` to start configured capabilities.
+The service always provides Projects, Jobs, Tasks, Issues, Milestones, and
+session coordination. Memory, Decisions, and metrics have independent enable
+settings. The CLI can use `--offline` explicitly for local maintenance with
+the service stopped, for example `taskix --offline sync --pending` after a
+restore. Host plugins require a running service.
+
+`status` reports `online` for the Taskix endpoint and groups details under
+`tasks`, `memory`, `decisions`, and `metrics`. `doctor` also checks Plan and
+Obsidian projection consistency under `tasks.healthy`; it does not initialize
+storage, decrypt credentials, or send a model request. `reload` targets the
+running instance, refreshes tracking and supported Memory settings, and clears the
+Decision credential cache. Restart after changing storage, document paths,
+logging, metrics, IPC limits, or exported service environment variables.
+
+Task writes return only after their guarded SQLite transaction commits. A
+request whose reply was lost can be retried with the same idempotency key.
+Generated Obsidian documents are published from a durable queue and retried
+after restart. Plan publication and operations that explicitly read, write, or
+synchronize authored files still access the vault before returning.
 
 ### Data coverage and recovery
 

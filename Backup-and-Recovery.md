@@ -329,7 +329,7 @@ possible gaps. The archive's `coverage.replay_after` is the maximum sequence
 observed during pair validation, not the service's recovery checkpoint.
 
 Use a compatible Taskix version and inspect state before resuming normal work.
-Historical Task leases must not be reused. `taskix doctor` and `taskix sync`
+Historical Task leases must not be reused. `taskix doctor` and `taskix --offline sync`
 inspect and rebuild board projections. Memory notes are read-only projections:
 `taskix memory sync` rebuilds them from the restored memory database. Preserve
 any local edits separately before synchronization; they are not imported as

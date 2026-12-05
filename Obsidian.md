@@ -176,7 +176,7 @@ The plugin starts with `taskix obsidian connection --json`, which reads only con
 
 CLI writes query the affected records and commit a durable document queue with the state change. Only affected notes, Job summaries/dependency graphs, Project metadata and Issue/Milestone documents are synchronized. Job renaming and archival propagate to the associated Task notes. Unchanged content is not replaced, and unrelated Project Boards keep their own sync sequence. Pending publications are processed in batches of 128 and remain recoverable after failure or restart. Automatic recovery uses `sync --pending`; plain `sync` is the full repair/rebuild path. Schema 12 upgrades the per-document registry and schedules one full rebuild.
 
-Update the CLI and plugin together: the plugin requires the `connection` and `show` subcommands and `sync --pending`. The configured vault root must match the open vault. Commands use a subprocess argument array, without a shell. Plugin unload clears cached and queued state and terminates its subprocesses.
+For the unified-service build, run `taskix obsidian setup` with the upgraded binary, start `taskix serve`, and connect Taskix Sync to the same configuration. The configured vault root must match the open vault. Taskix Sync uses local IPC; unloading cancels the plugin’s outstanding waits. State writes return after commit and the service publishes generated documents in the background.
 
 Native Bases supplies its own Kanban presentation. Mermaid graph colors are fixed.
 
@@ -206,12 +206,10 @@ complete authoritative Markdown, including body and frontmatter. Opening a
 modified note also performs this check. Normal database projections do not
 produce an error, and Recovery copies and ordinary notes are excluded.
 
-The plugin uses `taskix memory document <vault-relative-path>` with the configured
-CLI and vault configuration. This read-only command works without the memory
-service or model credentials and validates the path against the database Project.
-For this command only, the plugin passes `TASKIX_MEMORY_ENABLED=true` to the
-child process, so existing notes remain protected when the desktop app does not
-inherit the shell's memory switch. Other commands use the inherited environment.
+The plugin reads the managed note from the running Taskix service using the
+vault-relative path. The service verifies the Project and returns the
+authoritative Markdown even when Memory extraction is disabled.
+
 The database is never updated from the note. If lookup or rollback fails, the
 plugin reports the failure and leaves the file intact for retry on the next save,
 open or connection refresh. Changes racing with a lookup are checked again.

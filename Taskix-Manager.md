@@ -19,7 +19,7 @@ migration instructions.
 
 The decision service can classify each user prompt in the host before the coding agent runs. It is
 opt-in; the existing Agent-driven workflow remains the default. Set these
-variables in the environment inherited by the host and its hook subprocesses:
+variables in the service environment and place the same Decision settings in the host environment. A shared `taskix.env` alongside `config.toml` supplies both:
 
 ```fish
 set -gx TASKIX_DECISION_ENABLED true
@@ -258,6 +258,12 @@ The plugin exposes the structured `taskix` tool, adds the bundled workflow skill
 
 ## Prerequisites and activation
 
+For the unified-service development build, start `taskix serve` before using the
+host plugins. Codex and Claude command hooks, Pi, OMP, OpenCode, and Antigravity
+send their Taskix operations to that service through local IPC. The CLI and
+plugins must use the same `config.toml`. Keep the service running after host
+restarts. [Run the Taskix service](Taskix#run-the-taskix-service).
+
 See [Plugin installation](https://github.com/tenfyzhong/agentix/wiki/Plugin-Installation) for installation, update and removal commands for all six hosts.
 
 Install Node.js 24+ and put `taskix` on PATH. Initialize taskix with your chosen document directory before enabling the plugin. Set `TASKIX_CONFIG` if its configuration is not in the default location.
@@ -295,22 +301,12 @@ Both hosts fetch the marketplace catalogs from GitHub. Source checkouts contain 
 
 ### Hook failure diagnostics
 
-Failed command hooks exit with code 1 and print the underlying error to stderr,
-including the Taskix command words when a CLI call fails. Taskix JSON error
-messages take precedence over subprocess stderr. Hosts may display only a generic
-hook failure, so the entrypoint also appends a JSON line to
-`$XDG_STATE_HOME/taskix/hooks.jsonl`, or `~/.local/state/taskix/hooks.jsonl` when
-`XDG_STATE_HOME` is unset. Stderr includes the log path after a successful write.
-
-Each entry records the timestamp, hook event, session ID, working directory,
-command words, available exit code or spawn error code/signal, and error message.
-The logger does not copy the event payload, transcript, environment, or complete
-CLI argument list. Error messages can contain local paths or subprocess-provided
-details; newly created log files use owner-only permissions. The file is
-append-only and can be removed or rotated when needed. Log write failures are
-reported to stderr without replacing the original failure. Successful hooks do
-not write this error log. Failures before the entrypoint loads, or processes
-forcibly killed by the host timeout, cannot be captured by this handler.
+Failed command hooks exit with code 1 and print the underlying service or
+connection error. Run `taskix status --json` with the same configuration to
+check the service. Hooks also record the event name, session, working directory,
+command words and the available error code in
+`$XDG_STATE_HOME/taskix/hooks.jsonl` or `~/.local/state/taskix/hooks.jsonl`.
+Logs exclude full argument lists, transcripts and environment variables.
 
 ### Pi: install
 

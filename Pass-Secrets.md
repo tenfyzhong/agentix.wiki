@@ -126,11 +126,10 @@ Without working pinentry, use `TASKIX_DECISION_API_KEY`.
 
 - Invoke `pass show -- ENTRY` without a shell; use only the first line.
 - Entries are literal relative store paths, not shell expressions.
-- Limit decryption to 120 seconds and output to 64 KiB.
+- Limit output to 64 KiB. Decisions use a two-second lookup within their request budget. Other Pass consumers use their own deadlines.
 - Reject missing commands, failed/cancelled decryption, invalid/empty output,
   oversized output and timeout without exposing output or child stderr.
-- Cache successful keys per process. Restart services/plugin hosts after rotating
-  a stored key; config reload may reuse the cached key.
+- The Taskix Decision service shares a successful lookup across requests and host processes. Run `taskix reload` after rotating its stored key. Other Pass consumers cache per process and may require a restart.
 - Keep decrypted keys in memory, without writing them to files, global or child
   environments, or shell exports. Only credential consumers receive them.
 - `taskix doctor` does not decrypt. Pass availability is `null` with a deferred
