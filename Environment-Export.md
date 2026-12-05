@@ -1,15 +1,14 @@
 # Local environment files
 
-Agentix and Taskix load local defaults automatically from `agentix.env` and
-`taskix.env`, beside their respective `config.toml` files. The default locations
-are `~/.config/agentix/agentix.env` and `~/.config/taskix/taskix.env`.
-Copy [`agentix.env.example`](https://github.com/tenfyzhong/agentix/blob/main/config/agentix.env.example) or [`taskix.env.example`](https://github.com/tenfyzhong/agentix/blob/main/config/taskix.env.example) and uncomment the
-settings you need. No shell export or third-party dotenv/TOML parser is required
-for host plugins.
+Agentix loads local defaults from `~/.config/agentix/agentix.env`. Copy
+[`config/agentix.env.example`](https://github.com/tenfyzhong/agentix/blob/main/config/agentix.env.example) and uncomment the
+settings you need. Taskix also accepts an optional `taskix.env` beside its
+`config.toml`, at `~/.config/taskix/taskix.env` by default.
 
 Taskix builds with TOML runtime settings can read them from
 `~/.config/taskix/config.toml`.
-Upgrade Taskix and Taskix Manager before moving the existing settings.
+Start with [`config/taskix.example.toml`](https://github.com/tenfyzhong/agentix/blob/main/config/taskix.example.toml) for a new installation.
+Upgrade Taskix and Taskix Manager before moving existing settings.
 
 ```toml
 [environment.runtime]
@@ -58,6 +57,15 @@ Use `--config PATH` to select a CLI TOML file and its adjacent env file. Taskix
 also honors inherited `TASKIX_CONFIG`. Standalone plugins honor inherited
 `TASKIX_CONFIG` or `AGENTIX_CONFIG` to locate their corresponding files.
 Set these selectors outside the env file; discovery happens before it is read.
+
+## Optional Taskix environment variables
+
+Supply plaintext credentials through the process environment or a private
+`taskix.env`. Decisions accepts `TASKIX_DECISION_API_KEY`. For Memory, set
+the variable named by `api_key_env` in the provider's TOML configuration,
+such as `OPENAI_API_KEY`. To customize the Antigravity hook identity directory,
+set `TASKIX_ANTIGRAVITY_DATA_DIR` in the Antigravity host environment or
+`taskix.env`. Restart the affected service or host after changing its settings.
 
 ## Dotenv format
 
