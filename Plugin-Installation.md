@@ -191,9 +191,15 @@ make remove-plugin PLUGIN_TAG=1.2.3 HOSTS=pi
 
 `1.2.3` is an example, not a claim that this tag exists. `plugin-stable` resolves
 GitHub's latest stable release once, then passes the same numeric tag to every
-selected host. An unavailable tag fails before cleanup. With no `PLUGIN_TAG`,
-`make plugin` retains its current remote branch behavior. OMP uses its existing
-managed remote cache for fixed tags as well as non-main branches.
+selected host. An unavailable tag fails before the installer changes the
+installation. With no `PLUGIN_TAG`, `make plugin` follows the published GitHub
+branch matching the current checkout. Rerun the command to update an existing
+installation or switch its branch or tag. Codex and OMP reuse their managed
+checkouts. Pi reuses its Git package checkout. Claude Code keeps the GitHub
+repository and ref in its user settings and reuses its native checkout for
+updates to the same ref. Running `make plugin HOSTS=claude` also migrates older
+directory registrations to the portable GitHub source. For Claude Code, use a
+release tag whose name differs from every branch.
 
 ### Inspect the installed version
 
