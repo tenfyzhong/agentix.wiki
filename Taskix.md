@@ -711,7 +711,7 @@ Agentix sends **Task update** notifications for Tasks that need user input, are 
 
 Each notification identifies the entity type and title and shows the old and new status on one line, for example `In progress → Blocked`. The reason appears when available. Older events that lack the previous status show only the destination status.
 
-Agentix checks the session on the event, then the associated Job's latest follow-up session and original session. It uses the first session with a destination. A current IM binding takes priority. When the session is offline, its existing topics can still receive updates. A saved flat-chat binding can also receive updates if the session has no usable topic.
+Agentix checks the session on the event, then the associated Job's latest follow-up session and original session. It uses the first session with an eligible destination. Updates go to the active topic or to existing topics for that session, including when the session is offline. If it has no eligible topic, updates go to its active or saved chat binding.
 
 If the update has no session destination, Agentix uses verified private bot chats with currently authorized owners. When the event identifies the requesting IM owner, only that owner's private chats are eligible. Agentix records an event with no eligible destination as consumed.
 
